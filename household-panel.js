@@ -1059,7 +1059,7 @@ class HouseholdPanel extends HTMLElement {
       <div class="hourly-12-grid">${cells}</div>
     </section>`;
   }
-  /* --- Balanced Bottom Action Bar (Casa/Fuera/Visitas + Auto/Día/Noche + Core Actions + Dormir) --- */
+  /* --- Balanced Bottom Action Bar (Casa/Fuera/Visitas + Auto/Día/Noche + Core Actions + Standby) --- */
   tabletActionBar() {
     const modeCur = this.value(this.config.house_mode_entity, 'Casa');
     const modeIcon = {Casa:'home-outline', Fuera:'door-open', Visitas:'account-multiple-outline'}[modeCur] || 'home-outline';
@@ -1076,7 +1076,7 @@ class HouseholdPanel extends HTMLElement {
       ${this.button('10 min','timer-quick','10','timer-plus-outline',{class:'bar-btn',label:'Temporizador 10 minutos'})}
       ${this.button(this.privacyActive() ? 'Priv. ON' : 'Privacidad','script',this.privacyActive() ? 'stark_salir_privacidad' : 'stark_modo_privacidad','shield-lock-outline',{class:'bar-btn',selected:this.privacyActive()})}
       ${!this.privacyState() ? this.button(muted ? 'Micro OFF' : 'Micro','script',muted ? 'stark_reanudar_microfono' : 'stark_pausar_microfono',muted ? 'microphone-off' : 'microphone',{class:'bar-btn',selected:muted}) : ''}
-      ${this.button('Dormir','script','stark_mostrar_hud','power-sleep',{class:'bar-btn bar-sleep',label:'Suspender pantalla en modo reposo'})}
+      ${this.button('Standby','script','stark_mostrar_hud','power-standby',{class:'bar-btn bar-sleep',label:'Pasar la pantalla a modo Standby'})}
     </footer>`;
   }
   deviceToggleTile(entityId, name, sub, iconName, isOn) {
@@ -1355,7 +1355,7 @@ class HouseholdPanel extends HTMLElement {
         controls.push(`<div class="modal-group"><h3>Sensores</h3><div class="sensor-grid">${room.sensors.map(s => `<button class="sensor" data-action="more-info" data-value="${houseEscape(s.entity_id)}"><span>${houseEscape(s.attributes.friendly_name || s.entity_id)}</span><strong>${houseEscape(this.sensorValue(s))}</strong></button>`).join('')}</div></div>`);
       }
       if (room.hasTablet) {
-        controls.push(`<div class="modal-group"><h3>Panel de pared</h3><div class="ops-actions">${this.button('Dormir panel','script','stark_mostrar_hud','power-sleep',{class:'quiet-btn'})}${this.button('Mantener 2 min','script','stark_despertar_tablet','gesture-tap',{class:'quiet-btn'})}</div></div>`);
+        controls.push(`<div class="modal-group"><h3>Panel de pared</h3><div class="ops-actions">${this.button('Modo Standby','script','stark_mostrar_hud','power-standby',{class:'quiet-btn'})}${this.button('Mantener 2 min','script','stark_despertar_tablet','gesture-tap',{class:'quiet-btn'})}</div></div>`);
       }
       if (!controls.length) {
         controls.push(`<p class="calm-empty">Sin luces, enchufes ni clima asignados a ${houseEscape(room.name)} todavía.</p>`);
