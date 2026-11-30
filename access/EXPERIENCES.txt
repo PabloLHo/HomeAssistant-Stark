@@ -1,0 +1,178 @@
+EXPERIENCIAS DEL HOGAR — 29 DE NOVIEMBRE DE 2026
+
+ASIGNACIONES
+
+Panel: experiencia de tablet. Sigue siendo usuario normal y sólo local.
+Pablo: experiencia de móvil. Conserva propietario y administrador.
+Hogar: experiencia de administración; la cuenta aún debe darse de alta.
+Los nombres son libres: el perfil se asigna al ID real de cada cuenta.
+El miniPC que ejecuta Home Assistant no necesita una cuenta de interfaz para
+funcionar. Hogar es el acceso web de administración desde miniPC o portátil.
+
+PANTALLAS ACTIVAS
+
+Tablet: http://192.168.1.43/hogar-tablet/inicio
+Móvil: http://192.168.1.43/hogar-movil/inicio
+Administración: http://192.168.1.43/hogar-admin/inicio
+Diagnóstico de voz, secundario y de administradores:
+http://192.168.1.43/stark-system/salud
+
+TABLET
+
+Una pantalla centrada en el asistente, con acciones grandes para abrir Assist,
+pausar el micrófono, mostrar el holograma o despertar el panel. La selección
+de asistente está en un desplegable secundario; se conservan los cuatro perfiles
+y la alternativa local. Abrir Assist utiliza el pipeline realmente seleccionado
+y no inicia la escucha automáticamente.
+
+El contexto muestra meteorología exterior y los modos de casa. En vertical,
+la voz ocupa el ancho completo y el contexto se distribuye debajo. El sidebar
+se recoge por defecto en este perfil; continúa disponible con su menú mínimo.
+Las acciones físicas reflejan que la tablet está desconectada actualmente.
+
+MÓVIL
+
+Inicio reúne los modos, exterior, presencia individual y compra. Datos muestra
+las lecturas disponibles y permite abrir el historial nativo de cada entidad.
+Temperatura/humedad interior y consumo aparecerán cuando existan sensores
+reales; ahora se muestra un estado vacío explícito. La ubicación de una persona
+no se convierte automáticamente en ocupación de la vivienda.
+
+El propietario tiene un acceso discreto a Administración. Los habitantes con
+una cuenta normal reciben la experiencia doméstica y conservan sus permisos
+nativos. No se requieren nombres de cuenta especiales ni duplicar personas.
+
+ADMINISTRACIÓN
+
+Accesos a integraciones, dispositivos, automatizaciones, copias, sistema y
+registros; indicadores de automatizaciones activas, actualizaciones, copias y
+conexión de la tablet. Los ajustes cotidianos de pantalla y los selectores de
+personalidad no ocupan la pantalla de trabajo. El diagnóstico de voz y las
+vistas previas de tablet/móvil quedan en un nivel secundario.
+
+Las copias distinguen fecha de éxito, estado del gestor y copia externa. Un
+gestor bloqueado o desconocido no se presenta como recuperación garantizada.
+
+MODOS DISPONIBLES
+
+Casa: funcionamiento habitual y preferencias existentes.
+Fuera: pantalla y holograma entran en reposo, salvo una conversación o una
+activación temporal explícita. Se conserva el micrófono y la selección de IA.
+Visitas: selección persistente para futuras reglas; actualmente conserva el
+funcionamiento habitual de Casa.
+
+Automático: sigue el horario nocturno ya configurado y respeta el modo de
+pantalla anterior. Se conservaron 23:00–06:30 y el reposo de 20 segundos.
+Día: fuerza el ambiente diurno, incluido frente a una preferencia anterior
+de pantalla nocturna.
+Noche: fuerza brillo/volumen nocturnos hasta elegir otro ritmo.
+Casa/Fuera/Visitas y Automático/Día/Noche se seleccionan de forma independiente.
+Las selecciones se restauran después de reiniciar.
+
+NAVEGACIÓN
+
+La navegación se presenta por sesión/dispositivo mediante el slot público de
+Home Assistant. No reescribe continuamente el sidebar sincronizado de la cuenta.
+Las entradas se validan por existencia, permiso nativo y contenido/vistas
+visibles. Se admiten paneles nativos generados por estrategia, como Mapa.
+Los paneles no clasificados quedan fuera del menú hasta configurarlos.
+La entrada desde cero espera a validar el destino inicial antes de redirigir.
+Si un panel deja de estar disponible, se busca una salida accesible.
+
+En tablet el menú principal contiene Hogar; en móvil, Hogar/Compra/Historial/Mapa;
+en administración, Administración/Historial/Actividad y Configuración en el pie.
+Perfil y notificaciones conservan su mecanismo nativo. Los paneles anteriores
+se mantienen para compatibilidad y recuperación, sin ocupar el menú principal.
+
+El menú está gestionado por perfiles. El editor nativo del sidebar no cambia
+la lista suministrada por este módulo; los cambios comunes y excepciones se
+definen en profiles.json y se publican en household-experiences.json.
+Ocultar una entrada es presentación. El permiso real de Administración se
+impone con require_admin y los grupos nativos de Home Assistant.
+
+CÓMO REGISTRAR LAS CUENTAS
+
+1. Entrar con Pablo y abrir Ajustes > Personas > Usuarios > Añadir usuario.
+   Crear nombre Hogar, usuario hogar y una contraseña elegida directamente en
+   Home Assistant. Activar Administrador. No asociarlo a una persona ficticia.
+2. Consultar el ID real con:
+   python homeassistant/tools/assign_household_profile.py --list
+3. Vincular explícitamente esa cuenta al registro pendiente:
+   python homeassistant/tools/assign_household_profile.py --user-id ID_REAL --profile admin_desktop --account-key hogar
+   Revisar la previsualización y ejecutar el mismo comando con --apply.
+4. Entrar con Hogar desde el PC y abrir /hogar-admin/inicio. Una vez asignado,
+   recargar la página para recoger el manifiesto de presentación actualizado.
+5. En la tablet utilizar Panel. En el móvil de Pablo utilizar Pablo.
+6. Para otra persona: crear su usuario normal con el nombre que prefiera y
+   asignar resident_mobile por su ID. Si compartirá ubicación, vincularlo a su
+   persona real y conectar su Companion App. No crear personas para el panel
+   ni para cada ordenador de una misma persona.
+
+La herramienta asigna presentación y verifica el tipo de cuenta; no cambia
+contraseñas ni permisos. Una cuenta administradora se crea como tal en HA.
+La cuenta Panel puede conservar acceso sólo local; decidir el acceso externo
+de cada habitante según el uso previsto de su móvil.
+
+ITERACIONES REALIZADAS
+
+1. Separación por tareas, densidad y contexto, con tres composiciones distintas.
+2. Revisión visual en HA: tablet vertical, avisos de copias y fecha más discretos.
+3. Revisión funcional: Assist respeta el pipeline, conserva el foco/detalles al
+   actualizar y resuelve correctamente la entrada desde cero y los menús.
+
+SIGUIENTES MEJORAS PROPUESTAS
+
+Primero: favoritos por estancia, una vez haya controles domésticos reales.
+Un botón físico y una luz regulable permitirían probar luz tenue nocturna,
+anulación manual y apagado tras ausencia en una sola zona.
+
+Después: avisos accionables al móvil para puerta abierta o fuga, cuando existan
+esos sensores. Asociar las reglas a los modos y definir qué ocurre si falta
+conexión o alguien cambia el estado manualmente.
+
+Voz: añadir rutinas con frases cortas como «Buenas noches» y «Me voy», enlazadas
+a los modos y a acciones concretas. El alcance de estas frases se definirá
+antes de incorporarlas; los modos actuales ya funcionan desde los controles.
+
+Visitas: permitir una estancia elegida y un tiempo de actividad más largo,
+manteniendo los datos personales fuera de la pantalla común.
+
+Plano: un plano estático se puede incorporar mediante floorplan_image cuando
+se disponga de un archivo real. Un plano 3D interactivo requiere además modelo
+de la vivienda, renderer y asociación de objetos/estancias con entidades.
+El diseño reserva esa posibilidad sin mostrar un modelo inventado.
+
+PENDIENTES CONCRETOS
+
+Crear Hogar con contraseña propia y registrar su ID.
+Verificar Panel en la tablet física cuando VACA vuelva a conectar.
+La comprobación física de voz, movimiento y pantalla sigue pendiente.
+La guarda de usuario normal se probó con una simulación de presentación en
+Chromium; no se inició sesión como Panel ni se solicitó su contraseña.
+
+FUENTES Y EVIDENCIA
+
+Validación final: 32 pruebas Python y 7 pruebas de política de navegación.
+Diez comprobaciones Chromium correctas: seis vistas/entradas y cuatro pruebas
+de interacción. Se comprobaron móvil, tablet vertical/horizontal y escritorio;
+sin errores JavaScript ni desbordamientos. La entrada inicial de Pablo abre
+Hogar móvil, Assist abre el pipeline local seleccionado sin iniciar escucha,
+y las actualizaciones conservan foco y desplegables.
+La comparación posterior no propone cambios ni duplica paneles. Se verificaron
+las mismas cuentas, grupos y privilegios anteriores; Administración exige admin
+en la configuración nativa. No hay errores recientes en el registro del sistema.
+VACA continúa en setup_retry con motivo Unable to connect.
+
+Usuarios y preferencias:
+https://www.home-assistant.io/docs/configuration/user-configuration/
+Sidebar de la versión instalada:
+https://github.com/home-assistant/frontend/blob/20261028.8/src/components/ha-sidebar.ts
+Visibilidad de vistas y alcance visual:
+https://www.home-assistant.io/dashboards/views/#visible
+Acción Assist y pipeline:
+https://github.com/home-assistant/frontend/blob/20261028.8/src/panels/lovelace/common/handle-action.ts
+
+Configuración y comprobaciones: ../artifacts/role-deployment.json y
+../artifacts/role-verification.json. Capturas: ../artifacts/roles-native-final/.
+Copia previa completa ID107924af, guardada en HA y verificada con SHA-256 en
+../../.backups/homeassistant/stark-backup-107924af.tar.

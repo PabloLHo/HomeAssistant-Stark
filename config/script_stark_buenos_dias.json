@@ -1,0 +1,17 @@
+{
+  "alias": "Stark · Buenos días",
+  "description": "Selecciona el ambiente de día de forma explícita",
+  "icon": "mdi:weather-sunny",
+  "mode": "restart",
+  "sequence": [
+    {
+      "action": "input_select.select_option",
+      "target": {
+        "entity_id": "input_select.stark_ritmo_casa"
+      },
+      "data": {
+        "option": "Día"
+      }
+    }
+  ]
+}

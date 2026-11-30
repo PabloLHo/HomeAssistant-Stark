@@ -1,0 +1,27 @@
+{
+  "id": "stark_backup_failure",
+  "alias": "Stark · Avisar si falla una copia",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "event.backup_automatic_backup"
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "template",
+      "value_template": "{{ state_attr('event.backup_automatic_backup','event_type') == 'failed' }}"
+    }
+  ],
+  "actions": [
+    {
+      "action": "persistent_notification.create",
+      "data": {
+        "notification_id": "stark_backup_failed",
+        "title": "Copia de seguridad pendiente de revisar",
+        "message": "La última copia automática no se ha completado. Revisa Administración y el panel de copias."
+      }
+    }
+  ],
+  "mode": "single"
+}

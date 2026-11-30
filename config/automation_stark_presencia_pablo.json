@@ -1,0 +1,118 @@
+{
+  "id": "stark_presencia_pablo",
+  "alias": "Stark · Propuesta inteligente de salidas y llegadas (Pablo)",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "person.pablo",
+      "from": "home",
+      "to": "not_home",
+      "for": {
+        "minutes": 10
+      },
+      "id": "salida"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "person.pablo",
+      "from": "not_home",
+      "to": "home",
+      "id": "llegada"
+    },
+    {
+      "trigger": "event",
+      "event_type": "mobile_app_notification_action",
+      "id": "respuesta"
+    }
+  ],
+  "actions": [
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'salida' and is_state('person.pablo','not_home') and is_state('input_select.stark_modo_casa','Casa') }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "notify.mobile_app_iphone_de_pablo",
+              "continue_on_error": true,
+              "data": {
+                "title": "Has salido de casa",
+                "message": "¿Quieres pasar el hogar a modo Fuera o hay alguien en casa?",
+                "data": {
+                  "tag": "stark-salida",
+                  "actions": [
+                    {
+                      "action": "STARK_FUERA_{{ as_timestamp(trigger.to_state.last_changed) | int }}",
+                      "title": "Activar modo Fuera"
+                    },
+                    {
+                      "action": "STARK_VISITAS_{{ as_timestamp(trigger.to_state.last_changed) | int }}",
+                      "title": "Hay visitas"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'llegada' and is_state('input_select.stark_modo_casa','Fuera') }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "input_select.select_option",
+              "target": {
+                "entity_id": "input_select.stark_modo_casa"
+              },
+              "data": {
+                "option": "Casa"
+              }
+            },
+            {
+              "action": "script.stark_despertar_tablet"
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'respuesta' and is_state('person.pablo','not_home') and is_state('input_select.stark_modo_casa','Casa') }}"
+            }
+          ],
+          "sequence": [
+            {
+              "variables": {
+                "salida": "{{ as_timestamp(states.person.pablo.last_changed, 0) | int }}",
+                "respuesta": "{{ trigger.event.data.action | default('') }}"
+              }
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ 0 <= as_timestamp(now()) - salida <= 1800 and respuesta in ['STARK_FUERA_' ~ salida, 'STARK_VISITAS_' ~ salida] }}"
+            },
+            {
+              "action": "input_select.select_option",
+              "target": {
+                "entity_id": "input_select.stark_modo_casa"
+              },
+              "data": {
+                "option": "{{ 'Fuera' if respuesta.startswith('STARK_FUERA_') else 'Visitas' }}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mode": "queued",
+  "max": 4
+}

@@ -1,0 +1,62 @@
+{
+  "alias": "Stark · Despertar durante dos minutos",
+  "icon": "mdi:gesture-tap",
+  "mode": "restart",
+  "sequence": [
+    {
+      "action": "input_boolean.turn_off",
+      "target": {
+        "entity_id": "input_boolean.stark_hud_manual"
+      }
+    },
+    {
+      "action": "timer.start",
+      "target": {
+        "entity_id": "timer.stark_pantalla_activa"
+      },
+      "data": {
+        "duration": 120
+      }
+    },
+    {
+      "action": "input_datetime.set_datetime",
+      "target": {
+        "entity_id": "input_datetime.stark_ultima_actividad"
+      },
+      "data": {
+        "timestamp": "{{ as_timestamp(now()) }}"
+      }
+    },
+    {
+      "action": "timer.start",
+      "target": {
+        "entity_id": "timer.stark_inactividad"
+      },
+      "data": {
+        "duration": "{{ states('input_number.stark_inactividad') | int(20) }}"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ (states('input_number.stark_apagado_pantalla') | int(0)) > 0 }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "timer.start",
+          "target": {
+            "entity_id": "timer.stark_sueno_pantalla"
+          },
+          "data": {
+            "duration": "{{ states('input_number.stark_apagado_pantalla') | int(300) }}"
+          }
+        }
+      ]
+    },
+    {
+      "action": "script.stark_reconciliar_tablet"
+    }
+  ]
+}

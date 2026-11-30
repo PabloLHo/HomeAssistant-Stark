@@ -1,0 +1,32 @@
+{
+  "alias": "Stark · Buenas noches",
+  "description": "Activa ambiente nocturno y devuelve el apagado del panel al control de reposo",
+  "icon": "mdi:weather-night",
+  "mode": "restart",
+  "sequence": [
+    {
+      "action": "input_select.select_option",
+      "target": {
+        "entity_id": "input_select.stark_ritmo_casa"
+      },
+      "data": {
+        "option": "Noche"
+      }
+    },
+    {
+      "action": "input_boolean.turn_off",
+      "target": {
+        "entity_id": "input_boolean.stark_hud_manual"
+      }
+    },
+    {
+      "action": "timer.cancel",
+      "target": {
+        "entity_id": "timer.stark_pantalla_activa"
+      }
+    },
+    {
+      "action": "script.stark_reconciliar_tablet"
+    }
+  ]
+}

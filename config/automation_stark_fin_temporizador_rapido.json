@@ -1,0 +1,45 @@
+{
+  "id": "stark_fin_temporizador_rapido",
+  "alias": "Stark · Aviso al terminar temporizador rápido",
+  "triggers": [
+    {
+      "trigger": "event",
+      "event_type": "timer.finished",
+      "event_data": {
+        "entity_id": "timer.stark_cocina"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ (is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and states('switch.vaca_samsung_smt515_4928_mute') in ['on', 'off']) and is_state('switch.vaca_samsung_smt515_4928_mute', 'off') and not (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "assist_satellite.announce",
+          "continue_on_error": true,
+          "target": {
+            "entity_id": "assist_satellite.vaca_samsung_smt515_4928"
+          },
+          "data": {
+            "message": "Señor, el temporizador ha terminado.",
+            "preannounce": true
+          }
+        }
+      ]
+    },
+    {
+      "action": "notify.mobile_app_iphone_de_pablo",
+      "continue_on_error": true,
+      "data": {
+        "title": "Temporizador completado",
+        "message": "El temporizador rápido del hogar ha terminado."
+      }
+    }
+  ],
+  "mode": "single"
+}

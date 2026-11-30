@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:household:homeassistant:profiles:2",
+  "title": "Perfiles de presentación y acceso del hogar",
+  "description": "Contrato local de perfiles. No crea cuentas, no eleva privilegios y no configura Home Assistant por sí solo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "status",
+    "assignment_policy",
+    "profiles",
+    "users"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./profiles.schema.json"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "ready_for_review",
+        "applied"
+      ]
+    },
+    "assignment_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "users",
+        "native_permissions",
+        "owner_access",
+        "presentation_fallback"
+      ],
+      "properties": {
+        "users": {
+          "const": "explicit_only"
+        },
+        "native_permissions": {
+          "const": "unchanged"
+        },
+        "owner_access": {
+          "const": "preserve"
+        },
+        "presentation_fallback": {
+          "const": "session_device_and_native_access"
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_tablet",
+        "resident_mobile",
+        "admin_desktop"
+      ],
+      "properties": {
+        "wall_tablet": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/profile"
+            },
+            {
+              "properties": {
+                "native_access": {
+                  "const": "user"
+                },
+                "device_type": {
+                  "const": "tablet"
+                },
+                "configuration": {
+                  "properties": {
+                    "experience": {
+                      "const": "tablet"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "resident_mobile": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/profile"
+            },
+            {
+              "properties": {
+                "native_access": {
+                  "const": "user"
+                },
+                "device_type": {
+                  "const": "mobile"
+                },
+                "configuration": {
+                  "properties": {
+                    "experience": {
+                      "const": "mobile"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "admin_desktop": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/profile"
+            },
+            {
+              "properties": {
+                "native_access": {
+                  "const": "administrator"
+                },
+                "device_type": {
+                  "const": "desktop"
+                },
+                "configuration": {
+                  "properties": {
+                    "experience": {
+                      "const": "admin"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "admin_mobile": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/profile"
+            },
+            {
+              "properties": {
+                "native_access": {
+                  "const": "administrator"
+                },
+                "device_type": {
+                  "const": "mobile"
+                },
+                "configuration": {
+                  "properties": {
+                    "experience": {
+                      "const": "mobile"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "users": {
+      "type": "array",
+      "description": "Sólo cuentas cuya identidad y asignación se hayan confirmado. Vacío significa sin asignaciones de cuentas.",
+      "items": {
+        "$ref": "#/$defs/user"
+      }
+    }
+  },
+  "$defs": {
+    "nullableStringList": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "null hereda o deja pendiente; [] indica lista vacía explícita."
+    },
+    "profileKey": {
+      "enum": [
+        "wall_tablet",
+        "resident_mobile",
+        "admin_desktop",
+        "admin_mobile"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "native_access",
+        "device_type",
+        "configuration"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_access": {
+          "enum": [
+            "administrator",
+            "user"
+          ]
+        },
+        "device_type": {
+          "enum": [
+            "mobile",
+            "desktop",
+            "tablet"
+          ]
+        },
+        "configuration": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/configuration"
+            },
+            {
+              "required": [
+                "experience",
+                "theme",
+                "default_dashboard",
+                "sidebar_visible",
+                "sidebar_hidden",
+                "sidebar_order",
+                "sidebar_policy"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "En overrides los campos ausentes heredan; null significa herencia en los campos anulables. Las preferencias de sesión no alteran permisos nativos.",
+      "properties": {
+        "experience": {
+          "enum": [
+            "tablet",
+            "mobile",
+            "admin"
+          ]
+        },
+        "theme": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "default_dashboard": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/(?!/)[^\\s?#]*$"
+        },
+        "sidebar_visible": {
+          "$ref": "#/$defs/nullableStringList"
+        },
+        "sidebar_hidden": {
+          "$ref": "#/$defs/nullableStringList"
+        },
+        "sidebar_order": {
+          "$ref": "#/$defs/nullableStringList"
+        },
+        "sidebar_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "require_registered_panel",
+            "require_visible_view",
+            "respect_native_access",
+            "unclassified_panel"
+          ],
+          "properties": {
+            "require_registered_panel": {
+              "const": true
+            },
+            "require_visible_view": {
+              "const": true
+            },
+            "respect_native_access": {
+              "const": true
+            },
+            "unclassified_panel": {
+              "const": "hide_until_configured"
+            }
+          }
+        },
+        "view_visibility": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Visibilidad de pestañas. La autorización real corresponde al backend y a require_admin.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "visible",
+              "hidden"
+            ],
+            "properties": {
+              "visible": {
+                "$ref": "#/$defs/nullableStringList"
+              },
+              "hidden": {
+                "$ref": "#/$defs/nullableStringList"
+              }
+            }
+          }
+        },
+        "device_preferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "always_hide_sidebar": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "functional_access_requests": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Intención funcional; nunca una regla activa por sí sola.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resource_type",
+              "resource",
+              "requested_access"
+            ],
+            "properties": {
+              "resource_type": {
+                "enum": [
+                  "panel",
+                  "view",
+                  "entity",
+                  "action"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requested_access": {
+                "enum": [
+                  "deny",
+                  "view",
+                  "control",
+                  "manage"
+                ]
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "user": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_key",
+        "display_name",
+        "profile",
+        "existing_user_id",
+        "overrides",
+        "assignment_status"
+      ],
+      "properties": {
+        "account_key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "$ref": "#/$defs/profileKey"
+        },
+        "existing_user_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{32}$",
+          "description": "ID real verificado. null corresponde a una cuenta aún no creada; no incluye contraseña."
+        },
+        "overrides": {
+          "$ref": "#/$defs/configuration"
+        },
+        "assignment_status": {
+          "enum": [
+            "confirmed",
+            "pending_creation"
+          ]
+        },
+        "desired_username": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Nombre de inicio propuesto para una cuenta pendiente; nunca se usa para enlazar automáticamente una cuenta existente."
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "assignment_status": {
+                "const": "pending_creation"
+              }
+            },
+            "required": [
+              "assignment_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "desired_username"
+            ],
+            "properties": {
+              "existing_user_id": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "existing_user_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

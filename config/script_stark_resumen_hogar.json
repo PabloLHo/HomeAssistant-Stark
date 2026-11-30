@@ -1,0 +1,75 @@
+{
+  "alias": "Stark · Resumen del día",
+  "description": "Consulta el tiempo exterior, la compra y la nota sin cambiar el ambiente",
+  "icon": "mdi:weather-sunset-up",
+  "mode": "parallel",
+  "max": 4,
+  "max_exceeded": "silent",
+  "fields": {
+    "anunciar": {
+      "name": "Leer en el panel",
+      "default": false,
+      "selector": {
+        "boolean": {}
+      }
+    }
+  },
+  "sequence": [
+    {
+      "variables": {
+        "temp": "{{ state_attr('weather.casa','temperature') }}",
+        "cond_map": {
+          "sunny": "soleado",
+          "partlycloudy": "parcialmente nuboso",
+          "cloudy": "nublado",
+          "rainy": "lluvia",
+          "pouring": "lluvia intensa",
+          "clear-night": "despejado",
+          "fog": "niebla",
+          "windy": "ventoso",
+          "lightning": "tormenta"
+        },
+        "cond_raw": "{{ states('weather.casa') }}",
+        "shopping": "{{ states('todo.lista_de_la_compra') | int(-1) }}",
+        "nota": "{{ states('input_text.stark_nota_hogar') | trim }}"
+      }
+    },
+    {
+      "variables": {
+        "mensaje": "{% if has_value('weather.casa') and temp is number %}En el exterior hay {{ temp }} grados{% if cond_raw in cond_map %} y está {{ cond_map[cond_raw] }}{% endif %}. {% else %}No hay datos del tiempo exterior. {% endif %}{% if shopping > 0 %}Hay {{ shopping }} {{ 'elemento pendiente' if shopping == 1 else 'elementos pendientes' }} en la lista de la compra. {% elif shopping == 0 %}La lista de la compra no tiene pendientes. {% endif %}{% if not is_state('input_select.stark_modo_casa', 'Visitas') and nota not in ['', 'unknown', 'unavailable'] %}Nota del hogar: {{ nota }}{% endif %}"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ anunciar | default(false) and (is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and states('switch.vaca_samsung_smt515_4928_mute') in ['on', 'off']) and is_state('switch.vaca_samsung_smt515_4928_mute', 'off') and not (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "assist_satellite.announce",
+          "continue_on_error": true,
+          "target": {
+            "entity_id": "assist_satellite.vaca_samsung_smt515_4928"
+          },
+          "data": {
+            "message": "{{ mensaje }}",
+            "preannounce": true
+          }
+        }
+      ]
+    },
+    {
+      "variables": {
+        "resultado": {
+          "mensaje": "{{ mensaje | trim }}"
+        }
+      }
+    },
+    {
+      "stop": "Resumen preparado",
+      "response_variable": "resultado"
+    }
+  ]
+}

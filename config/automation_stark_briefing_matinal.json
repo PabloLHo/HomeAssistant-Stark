@@ -1,0 +1,56 @@
+{
+  "id": "stark_briefing_matinal",
+  "alias": "Stark · Briefing matinal al detectar presencia",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.vaca_samsung_smt515_4928_motion",
+      "to": "on"
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "template",
+      "value_template": "{{ is_state('input_boolean.stark_briefing_matinal','on') }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ is_state('input_select.stark_modo_casa','Casa') }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ not is_state('input_boolean.stark_modo_privacidad','on') }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ (is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and states('switch.vaca_samsung_smt515_4928_mute') in ['on', 'off']) and is_state('switch.vaca_samsung_smt515_4928_mute', 'off') and not (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ 7 <= now().hour < 12 }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ states('input_datetime.stark_ultimo_briefing')[:10] != now().strftime('%Y-%m-%d') }}"
+    }
+  ],
+  "actions": [
+    {
+      "action": "input_datetime.set_datetime",
+      "target": {
+        "entity_id": "input_datetime.stark_ultimo_briefing"
+      },
+      "data": {
+        "timestamp": "{{ as_timestamp(now()) }}"
+      }
+    },
+    {
+      "action": "script.stark_resumen_hogar",
+      "data": {
+        "anunciar": true
+      }
+    }
+  ],
+  "mode": "single",
+  "max_exceeded": "silent"
+}

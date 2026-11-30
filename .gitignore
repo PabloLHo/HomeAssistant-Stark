@@ -1,0 +1,18 @@
+# Secretos y credenciales locales
+.env
+secrets.yaml
+
+# Copias de seguridad y snapshots pre-despliegue
+.backups/
+
+# Artefactos de QA y capturas generadas en tiempo de ejecución
+artifacts/
+
+# Cachés y entornos locales
+.local/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db

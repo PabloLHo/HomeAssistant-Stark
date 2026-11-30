@@ -1,0 +1,29 @@
+{
+  "alias": "Stark · Pausar micrófono quince minutos",
+  "icon": "mdi:microphone-off",
+  "mode": "restart",
+  "sequence": [
+    {
+      "condition": "template",
+      "value_template": "{{ not (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) }}"
+    },
+    {
+      "action": "timer.start",
+      "target": {
+        "entity_id": "timer.stark_microfono"
+      },
+      "data": {
+        "duration": 900
+      }
+    },
+    {
+      "action": "input_boolean.turn_on",
+      "target": {
+        "entity_id": "input_boolean.stark_pausa_microfono"
+      }
+    },
+    {
+      "action": "script.stark_revisar_pausa_microfono"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "stark_external_backup_stale",
+  "alias": "Stark · Avisar si no hay copia reciente en el PC",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.stark_copia_externa_atrasada",
+      "to": "on",
+      "for": {
+        "minutes": 30
+      }
+    }
+  ],
+  "actions": [
+    {
+      "action": "persistent_notification.create",
+      "data": {
+        "notification_id": "stark_external_backup_stale",
+        "title": "La copia del PC no está actualizada",
+        "message": "No hay una copia externa verificada en las últimas 48 horas. La sincronización se ejecutará cuando el PC esté disponible."
+      }
+    }
+  ],
+  "mode": "single"
+}

@@ -1,0 +1,311 @@
+{
+  "$schema": "./profiles.schema.json",
+  "schema_version": 2,
+  "status": "ready_for_review",
+  "assignment_policy": {
+    "users": "explicit_only",
+    "native_permissions": "unchanged",
+    "owner_access": "preserve",
+    "presentation_fallback": "session_device_and_native_access"
+  },
+  "profiles": {
+    "wall_tablet": {
+      "label": "Panel de pared",
+      "native_access": "user",
+      "device_type": "tablet",
+      "configuration": {
+        "experience": "tablet",
+        "theme": "Stark",
+        "default_dashboard": "/hogar-tablet/inicio",
+        "sidebar_visible": [
+          "hogar-tablet"
+        ],
+        "sidebar_hidden": [
+          "hogar-movil",
+          "hogar-admin",
+          "config",
+          "marketplace",
+          "history",
+          "logbook",
+          "energy",
+          "map",
+          "todo",
+          "media-browser",
+          "light",
+          "security",
+          "climate",
+          "home",
+          "maintenance",
+          "lovelace"
+        ],
+        "sidebar_order": [
+          "hogar-tablet"
+        ],
+        "sidebar_policy": {
+          "require_registered_panel": true,
+          "require_visible_view": true,
+          "respect_native_access": true,
+          "unclassified_panel": "hide_until_configured"
+        },
+        "view_visibility": {
+          "hogar-tablet": {
+            "visible": [
+              "inicio",
+              "clima",
+              "energia",
+              "rutinas"
+            ],
+            "hidden": []
+          }
+        },
+        "device_preferences": {
+          "always_hide_sidebar": true
+        },
+        "functional_access_requests": [
+          {
+            "resource_type": "panel",
+            "resource": "hogar-tablet",
+            "requested_access": "control",
+            "notes": "Voz, contexto doméstico y acciones rápidas; sin operaciones de mantenimiento."
+          },
+          {
+            "resource_type": "panel",
+            "resource": "hogar-admin",
+            "requested_access": "deny",
+            "notes": "Denegación real mediante require_admin y usuario nativo normal; la ocultación sola no la sustituye."
+          }
+        ]
+      }
+    },
+    "resident_mobile": {
+      "label": "Habitante · móvil",
+      "native_access": "user",
+      "device_type": "mobile",
+      "configuration": {
+        "experience": "mobile",
+        "theme": "Stark",
+        "default_dashboard": "/hogar-movil/inicio",
+        "sidebar_visible": [
+          "hogar-movil"
+        ],
+        "sidebar_hidden": [
+          "hogar-tablet",
+          "hogar-admin",
+          "config",
+          "marketplace",
+          "history",
+          "logbook",
+          "energy",
+          "map",
+          "todo",
+          "media-browser",
+          "light",
+          "security",
+          "climate",
+          "home",
+          "maintenance",
+          "lovelace"
+        ],
+        "sidebar_order": [
+          "hogar-movil"
+        ],
+        "sidebar_policy": {
+          "require_registered_panel": true,
+          "require_visible_view": true,
+          "respect_native_access": true,
+          "unclassified_panel": "hide_until_configured"
+        },
+        "view_visibility": {
+          "hogar-movil": {
+            "visible": [
+              "inicio",
+              "plano",
+              "clima",
+              "energia",
+              "diario",
+              "rutinas"
+            ],
+            "hidden": []
+          }
+        },
+        "device_preferences": {
+          "always_hide_sidebar": null
+        },
+        "functional_access_requests": [
+          {
+            "resource_type": "panel",
+            "resource": "hogar-movil",
+            "requested_access": "control",
+            "notes": "Sensores, datos reales, contexto doméstico y modos; los datos ausentes se identifican como tales."
+          },
+          {
+            "resource_type": "panel",
+            "resource": "hogar-admin",
+            "requested_access": "deny",
+            "notes": "El usuario normal no obtiene permisos de administración."
+          }
+        ]
+      }
+    },
+    "admin_desktop": {
+      "label": "Administración · miniPC y ordenador",
+      "native_access": "administrator",
+      "device_type": "desktop",
+      "configuration": {
+        "experience": "admin",
+        "theme": "Stark",
+        "default_dashboard": "/hogar-admin/inicio",
+        "sidebar_visible": [
+          "hogar-admin",
+          "history",
+          "logbook",
+          "config"
+        ],
+        "sidebar_hidden": [
+          "hogar-tablet",
+          "hogar-movil",
+          "marketplace",
+          "energy",
+          "map",
+          "todo",
+          "media-browser",
+          "light",
+          "security",
+          "climate",
+          "home",
+          "maintenance",
+          "lovelace"
+        ],
+        "sidebar_order": [
+          "hogar-admin",
+          "history",
+          "logbook",
+          "config"
+        ],
+        "sidebar_policy": {
+          "require_registered_panel": true,
+          "require_visible_view": true,
+          "respect_native_access": true,
+          "unclassified_panel": "hide_until_configured"
+        },
+        "view_visibility": {
+          "hogar-admin": {
+            "visible": [
+              "inicio",
+              "automatizaciones",
+              "dispositivos",
+              "voz-panel",
+              "mantenimiento"
+            ],
+            "hidden": []
+          }
+        },
+        "device_preferences": {
+          "always_hide_sidebar": false
+        },
+        "functional_access_requests": [
+          {
+            "resource_type": "panel",
+            "resource": "hogar-admin",
+            "requested_access": "manage",
+            "notes": "Integraciones, automatizaciones, copias, ajustes diarios de la tablet y diagnóstico de voz."
+          }
+        ]
+      }
+    },
+    "admin_mobile": {
+      "label": "Administración móvil · opcional",
+      "native_access": "administrator",
+      "device_type": "mobile",
+      "configuration": {
+        "experience": "mobile",
+        "theme": "Stark",
+        "default_dashboard": "/hogar-movil/inicio",
+        "sidebar_visible": [
+          "hogar-movil"
+        ],
+        "sidebar_hidden": [
+          "hogar-tablet",
+          "hogar-admin",
+          "config",
+          "marketplace",
+          "history",
+          "logbook",
+          "energy",
+          "map",
+          "todo",
+          "media-browser",
+          "light",
+          "security",
+          "climate",
+          "home",
+          "maintenance",
+          "lovelace"
+        ],
+        "sidebar_order": [
+          "hogar-movil"
+        ],
+        "sidebar_policy": {
+          "require_registered_panel": true,
+          "require_visible_view": true,
+          "respect_native_access": true,
+          "unclassified_panel": "hide_until_configured"
+        },
+        "view_visibility": {
+          "hogar-movil": {
+            "visible": [
+              "inicio",
+              "plano",
+              "clima",
+              "energia",
+              "diario",
+              "rutinas"
+            ],
+            "hidden": []
+          }
+        },
+        "device_preferences": {
+          "always_hide_sidebar": null
+        },
+        "functional_access_requests": [
+          {
+            "resource_type": "panel",
+            "resource": "hogar-movil",
+            "requested_access": "control",
+            "notes": "Experiencia doméstica del móvil con acceso voluntario a Administración. Conserva todos los permisos nativos de administrador."
+          }
+        ]
+      }
+    }
+  },
+  "users": [
+    {
+      "account_key": "panel",
+      "display_name": "Panel",
+      "profile": "wall_tablet",
+      "existing_user_id": "5259686e331c4f3b8b9ff916a411d277",
+      "assignment_status": "confirmed",
+      "overrides": {},
+      "notes": "Cuenta existente asignada explícitamente a la tablet del Salón / Entrada; conservar usuario normal y acceso sólo local."
+    },
+    {
+      "account_key": "pablo",
+      "display_name": "Pablo",
+      "profile": "admin_mobile",
+      "existing_user_id": "bf8e60b1fe34422cb8bc1f3cba379531",
+      "assignment_status": "confirmed",
+      "overrides": {},
+      "notes": "Cuenta propietaria existente asignada explícitamente a la presentación móvil; conservar propietario y administrador, incluido acceso directo a administración desde PC."
+    },
+    {
+      "account_key": "hogar",
+      "display_name": "Hogar",
+      "profile": "admin_desktop",
+      "existing_user_id": "ded83fc468604502aeed05151cd9a86c",
+      "assignment_status": "confirmed",
+      "desired_username": "hogar",
+      "overrides": {},
+      "notes": "Cuenta administradora local de escritorio vinculada explícitamente al perfil de administración."
+    }
+  ]
+}

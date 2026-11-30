@@ -1,0 +1,69 @@
+{
+  "id": "stark_fin_privacidad",
+  "alias": "Stark · Fin automático del modo privacidad",
+  "triggers": [
+    {
+      "trigger": "event",
+      "event_type": "timer.finished",
+      "event_data": {
+        "entity_id": "timer.stark_privacidad"
+      }
+    },
+    {
+      "trigger": "homeassistant",
+      "event": "start"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.vaca_samsung_smt515_4928_connected",
+      "to": "on"
+    },
+    {
+      "trigger": "state",
+      "entity_id": [
+        "switch.vaca_samsung_smt515_4928_mute",
+        "select.vaca_samsung_smt515_4928_motion_detection"
+      ],
+      "from": [
+        "unknown",
+        "unavailable"
+      ],
+      "not_to": [
+        "unknown",
+        "unavailable"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "template",
+      "value_template": "{{ (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) }}"
+    }
+  ],
+  "actions": [
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ is_state('input_boolean.stark_modo_privacidad', 'on') and is_state('timer.stark_privacidad', 'idle') }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "script.stark_salir_privacidad"
+        }
+      ],
+      "else": [
+        {
+          "action": "script.stark_reconciliar_privacidad"
+        },
+        {
+          "action": "script.stark_revisar_pausa_microfono"
+        }
+      ]
+    }
+  ],
+  "mode": "queued",
+  "max": 5,
+  "max_exceeded": "silent"
+}

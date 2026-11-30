@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "accounts": {
+    "5259686e331c4f3b8b9ff916a411d277": {
+      "profile": "wall_tablet",
+      "experience": "tablet",
+      "configuration": {
+        "experience": "tablet",
+        "theme": "Stark",
+        "default_dashboard": "/hogar-tablet/inicio",
+        "sidebar_visible": [
+          "hogar-tablet"
+        ],
+        "sidebar_hidden": [
+          "hogar-movil",
+          "hogar-admin",
+          "config",
+          "marketplace",
+          "history",
+          "logbook",
+          "energy",
+          "map",
+          "todo",
+          "media-browser",
+          "light",
+          "security",
+          "climate",
+          "home",
+          "maintenance",
+          "lovelace"
+        ],
+        "sidebar_order": [
+          "hogar-tablet"
+        ],
+        "sidebar_policy": {
+          "require_registered_panel": true,
+          "require_visible_view": true,
+          "respect_native_access": true,
+          "unclassified_panel": "hide_until_configured"
+        },
+        "view_visibility": {
+          "hogar-tablet": {
+            "visible": [
+              "inicio",
+              "clima",
+              "energia",
+              "rutinas"
+            ],
+            "hidden": []
+          }
+        },
+        "device_preferences": {
+          "always_hide_sidebar": true
+        },
+        "functional_access_requests": [
+          {
+            "resource_type": "panel",
+            "resource": "hogar-tablet",
+            "requested_access": "control",
+            "notes": "Voz, contexto doméstico y acciones rápidas; sin operaciones de mantenimiento."
+          },
+          {
+            "resource_type": "panel",
+            "resource": "hogar-admin",
+            "requested_access": "deny",
+            "notes": "Denegación real mediante require_admin y usuario nativo normal; la ocultación sola no la sustituye."
+          }
+        ]
+      }
+    },
+    "bf8e60b1fe34422cb8bc1f3cba379531": {
+      "profile": "admin_mobile",
+      "experience": "mobile",
+      "configuration": {
+        "experience": "mobile",
+        "theme": "Stark",
+        "default_dashboard": "/hogar-movil/inicio",
+        "sidebar_visible": [
+          "hogar-movil"
+        ],
+        "sidebar_hidden": [
+          "hogar-tablet",
+          "hogar-admin",
+          "config",
+          "marketplace",
+          "history",
+          "logbook",
+          "energy",
+          "map",
+          "todo",
+          "media-browser",
+          "light",
+          "security",
+          "climate",
+          "home",
+          "maintenance",
+          "lovelace"
+        ],
+        "sidebar_order": [
+          "hogar-movil"
+        ],
+        "sidebar_policy": {
+          "require_registered_panel": true,
+          "require_visible_view": true,
+          "respect_native_access": true,
+          "unclassified_panel": "hide_until_configured"
+        },
+        "view_visibility": {
+          "hogar-movil": {
+            "visible": [
+              "inicio",
+              "plano",
+              "clima",
+              "energia",
+              "diario",
+              "rutinas"
+            ],
+            "hidden": []
+          }
+        },
+        "device_preferences": {
+          "always_hide_sidebar": null
+        },
+        "functional_access_requests": [
+          {
+            "resource_type": "panel",
+            "resource": "hogar-movil",
+            "requested_access": "control",
+            "notes": "Experiencia doméstica del móvil con acceso voluntario a Administración. Conserva todos los permisos nativos de administrador."
+          }
+        ]
+      }
+    },
+    "ded83fc468604502aeed05151cd9a86c": {
+      "profile": "admin_desktop",
+      "experience": "admin",
+      "configuration": {
+        "experience": "admin",
+        "theme": "Stark",
+        "default_dashboard": "/hogar-admin/inicio",
+        "sidebar_visible": [
+          "hogar-admin",
+          "history",
+          "logbook",
+          "config"
+        ],
+        "sidebar_hidden": [
+          "hogar-tablet",
+          "hogar-movil",
+          "marketplace",
+          "energy",
+          "map",
+          "todo",
+          "media-browser",
+          "light",
+          "security",
+          "climate",
+          "home",
+          "maintenance",
+          "lovelace"
+        ],
+        "sidebar_order": [
+          "hogar-admin",
+          "history",
+          "logbook",
+          "config"
+        ],
+        "sidebar_policy": {
+          "require_registered_panel": true,
+          "require_visible_view": true,
+          "respect_native_access": true,
+          "unclassified_panel": "hide_until_configured"
+        },
+        "view_visibility": {
+          "hogar-admin": {
+            "visible": [
+              "inicio",
+              "automatizaciones",
+              "dispositivos",
+              "voz-panel",
+              "mantenimiento"
+            ],
+            "hidden": []
+          }
+        },
+        "device_preferences": {
+          "always_hide_sidebar": false
+        },
+        "functional_access_requests": [
+          {
+            "resource_type": "panel",
+            "resource": "hogar-admin",
+            "requested_access": "manage",
+            "notes": "Integraciones, automatizaciones, copias, ajustes diarios de la tablet y diagnóstico de voz."
+          }
+        ]
+      }
+    }
+  },
+  "experiences": {
+    "tablet": {
+      "experience": "tablet",
+      "theme": "Stark",
+      "default_dashboard": "/hogar-tablet/inicio",
+      "sidebar_visible": [
+        "hogar-tablet"
+      ],
+      "sidebar_hidden": [
+        "hogar-movil",
+        "hogar-admin",
+        "config",
+        "marketplace",
+        "history",
+        "logbook",
+        "energy",
+        "map",
+        "todo",
+        "media-browser",
+        "light",
+        "security",
+        "climate",
+        "home",
+        "maintenance",
+        "lovelace"
+      ],
+      "sidebar_order": [
+        "hogar-tablet"
+      ],
+      "sidebar_policy": {
+        "require_registered_panel": true,
+        "require_visible_view": true,
+        "respect_native_access": true,
+        "unclassified_panel": "hide_until_configured"
+      },
+      "view_visibility": {
+        "hogar-tablet": {
+          "visible": [
+            "inicio",
+            "clima",
+            "energia",
+            "rutinas"
+          ],
+          "hidden": []
+        }
+      },
+      "device_preferences": {
+        "always_hide_sidebar": true
+      },
+      "functional_access_requests": [
+        {
+          "resource_type": "panel",
+          "resource": "hogar-tablet",
+          "requested_access": "control",
+          "notes": "Voz, contexto doméstico y acciones rápidas; sin operaciones de mantenimiento."
+        },
+        {
+          "resource_type": "panel",
+          "resource": "hogar-admin",
+          "requested_access": "deny",
+          "notes": "Denegación real mediante require_admin y usuario nativo normal; la ocultación sola no la sustituye."
+        }
+      ]
+    },
+    "mobile": {
+      "experience": "mobile",
+      "theme": "Stark",
+      "default_dashboard": "/hogar-movil/inicio",
+      "sidebar_visible": [
+        "hogar-movil"
+      ],
+      "sidebar_hidden": [
+        "hogar-tablet",
+        "hogar-admin",
+        "config",
+        "marketplace",
+        "history",
+        "logbook",
+        "energy",
+        "map",
+        "todo",
+        "media-browser",
+        "light",
+        "security",
+        "climate",
+        "home",
+        "maintenance",
+        "lovelace"
+      ],
+      "sidebar_order": [
+        "hogar-movil"
+      ],
+      "sidebar_policy": {
+        "require_registered_panel": true,
+        "require_visible_view": true,
+        "respect_native_access": true,
+        "unclassified_panel": "hide_until_configured"
+      },
+      "view_visibility": {
+        "hogar-movil": {
+          "visible": [
+            "inicio",
+            "plano",
+            "clima",
+            "energia",
+            "diario",
+            "rutinas"
+          ],
+          "hidden": []
+        }
+      },
+      "device_preferences": {
+        "always_hide_sidebar": null
+      },
+      "functional_access_requests": [
+        {
+          "resource_type": "panel",
+          "resource": "hogar-movil",
+          "requested_access": "control",
+          "notes": "Sensores, datos reales, contexto doméstico y modos; los datos ausentes se identifican como tales."
+        },
+        {
+          "resource_type": "panel",
+          "resource": "hogar-admin",
+          "requested_access": "deny",
+          "notes": "El usuario normal no obtiene permisos de administración."
+        }
+      ]
+    },
+    "admin": {
+      "experience": "admin",
+      "theme": "Stark",
+      "default_dashboard": "/hogar-admin/inicio",
+      "sidebar_visible": [
+        "hogar-admin",
+        "history",
+        "logbook",
+        "config"
+      ],
+      "sidebar_hidden": [
+        "hogar-tablet",
+        "hogar-movil",
+        "marketplace",
+        "energy",
+        "map",
+        "todo",
+        "media-browser",
+        "light",
+        "security",
+        "climate",
+        "home",
+        "maintenance",
+        "lovelace"
+      ],
+      "sidebar_order": [
+        "hogar-admin",
+        "history",
+        "logbook",
+        "config"
+      ],
+      "sidebar_policy": {
+        "require_registered_panel": true,
+        "require_visible_view": true,
+        "respect_native_access": true,
+        "unclassified_panel": "hide_until_configured"
+      },
+      "view_visibility": {
+        "hogar-admin": {
+          "visible": [
+            "inicio",
+            "automatizaciones",
+            "dispositivos",
+            "voz-panel",
+            "mantenimiento"
+          ],
+          "hidden": []
+        }
+      },
+      "device_preferences": {
+        "always_hide_sidebar": false
+      },
+      "functional_access_requests": [
+        {
+          "resource_type": "panel",
+          "resource": "hogar-admin",
+          "requested_access": "manage",
+          "notes": "Integraciones, automatizaciones, copias, ajustes diarios de la tablet y diagnóstico de voz."
+        }
+      ]
+    }
+  },
+  "pending_accounts": [],
+  "native_permissions_modified": false
+}

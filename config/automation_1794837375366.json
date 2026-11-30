@@ -1,0 +1,172 @@
+{
+  "id": "1794837375366",
+  "alias": "Stark · Pantalla, presencia y reposo",
+  "mode": "restart",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.vaca_samsung_smt515_4928_motion",
+      "from": [
+        "on",
+        "off"
+      ],
+      "to": [
+        "on",
+        "off"
+      ],
+      "id": "movimiento"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "event.vaca_samsung_smt515_4928_gesture",
+      "id": "gesto"
+    },
+    {
+      "trigger": "state",
+      "entity_id": [
+        "input_select.ia_activa_tablet",
+        "input_select.stark_modo_casa",
+        "input_select.stark_ritmo_casa",
+        "input_select.stark_modo_pantalla",
+        "input_boolean.pantalla_apagada_tablet",
+        "input_boolean.stark_hud_manual",
+        "binary_sensor.stark_horario_noche",
+        "input_number.stark_brillo_dia",
+        "input_number.stark_brillo_noche",
+        "input_number.stark_brillo_reposo",
+        "input_number.stark_volumen_dia",
+        "input_number.stark_volumen_noche",
+        "input_number.stark_inactividad",
+        "input_number.stark_apagado_pantalla"
+      ],
+      "id": "preferencia"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.vaca_samsung_smt515_4928_connected",
+      "to": [
+        "on",
+        "off",
+        "unavailable"
+      ],
+      "id": "conexion"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "switch.vaca_samsung_smt515_4928_mute",
+      "from": [
+        "unknown",
+        "unavailable"
+      ],
+      "to": [
+        "on",
+        "off"
+      ],
+      "id": "microfono"
+    },
+    {
+      "trigger": "event",
+      "event_type": "timer.finished",
+      "event_data": {
+        "entity_id": "timer.stark_inactividad"
+      }
+    },
+    {
+      "trigger": "event",
+      "event_type": "timer.finished",
+      "event_data": {
+        "entity_id": "timer.stark_sueno_pantalla"
+      }
+    },
+    {
+      "trigger": "event",
+      "event_type": "timer.finished",
+      "event_data": {
+        "entity_id": "timer.stark_pantalla_activa"
+      }
+    },
+    {
+      "trigger": "time_pattern",
+      "minutes": "/1",
+      "id": "comprobacion"
+    },
+    {
+      "trigger": "homeassistant",
+      "event": "start",
+      "id": "inicio"
+    }
+  ],
+  "actions": [
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.id | default('') == 'movimiento' or (trigger.id | default('') == 'gesto' and trigger.to_state is not none and trigger.from_state is not none and trigger.from_state.state != 'unavailable' and trigger.from_state.state != trigger.to_state.state and 0 <= as_timestamp(now()) - as_timestamp(trigger.to_state.state, 0) <= 10) }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "input_datetime.set_datetime",
+          "target": {
+            "entity_id": "input_datetime.stark_ultima_actividad"
+          },
+          "data": {
+            "timestamp": "{{ as_timestamp(now()) }}"
+          }
+        },
+        {
+          "action": "timer.start",
+          "target": {
+            "entity_id": "timer.stark_inactividad"
+          },
+          "data": {
+            "duration": "{{ states('input_number.stark_inactividad') | int(20) }}"
+          }
+        },
+        {
+          "if": [
+            {
+              "condition": "template",
+              "value_template": "{{ (states('input_number.stark_apagado_pantalla') | int(0)) > 0 }}"
+            }
+          ],
+          "then": [
+            {
+              "action": "timer.start",
+              "target": {
+                "entity_id": "timer.stark_sueno_pantalla"
+              },
+              "data": {
+                "duration": "{{ states('input_number.stark_apagado_pantalla') | int(300) }}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.id | default('') == 'inicio' }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "script.stark_revisar_pausa_microfono"
+        },
+        {
+          "delay": {
+            "seconds": 10
+          }
+        }
+      ]
+    },
+    {
+      "action": "script.stark_reconciliar_tablet"
+    }
+  ],
+  "trace": {
+    "stored_traces": 10
+  }
+}

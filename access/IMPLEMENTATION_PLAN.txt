@@ -1,0 +1,271 @@
+PERFILES DEL HOGAR — CONFIGURACIÓN E INCORPORACIÓN
+Revisión: 29 de noviembre de 2026. Home Assistant 2026.11.3.
+Esquema v2. No se han creado usuarios ni cambiado permisos.
+
+1. MODELO FINAL DE PRESENTACIÓN
+
+Se definen tres experiencias y una variante opcional:
+
+wall_tablet       Usuario normal   Tablet de pared        /hogar-tablet/inicio
+resident_mobile   Usuario normal   Móvil del habitante    /hogar-movil/inicio
+admin_desktop     Administrador    miniPC / PC / portátil /hogar-admin/inicio
+admin_mobile      Administrador    Móvil (opcional)       /hogar-movil/inicio
+
+La tablet doméstica no necesita privilegios de administrador para presentar
+contexto del hogar y sus acciones de voz. El antiguo nombre admin_tablet se
+sustituye por wall_tablet; esto es una decisión de diseño, no una conversión de
+la cuenta actual. Los tres tipos de ordenador comparten admin_desktop porque
+su finalidad es la misma. El perfil admin_mobile conserva los permisos reales
+de administrador aunque use una presentación doméstica sencilla.
+
+Asignaciones indicadas explícitamente por el usuario:
+- Panel -> wall_tablet. ID b2957de7fa944860b0c9c668cc3c707b.
+  Cuenta normal existente, con acceso sólo local; se conserva esa configuración.
+- Pablo -> admin_mobile. ID bf8e60b1fe34422cb8bc1f3cba379531.
+  Cuenta propietaria y administradora existente; se conserva todo su acceso.
+- Hogar -> admin_desktop. Cuenta todavía inexistente; alta manual pendiente.
+  Nombre de inicio propuesto hogar; existing_user_id permanece null.
+
+No se han creado, renombrado, elevado ni degradado cuentas. Las cuentas de sistema
+Home Assistant Content y Supervisor quedan fuera de estos perfiles. El acceso
+del propietario se conserva como vía de recuperación. Los nombres de las nuevas
+cuentas de otros habitantes pueden ser diferentes: se asigna un perfil a un ID
+real, no se impone un nombre de cuenta para reconocer su función.
+
+Los perfiles son plantillas de este proyecto. Home Assistant no crea nuevos
+roles nativos al leer el JSON. native_access expresa el tipo de cuenta adecuado;
+no da permiso al módulo de interfaz para alterar grupos o privilegios.
+
+2. EXPERIENCIA POR DISPOSITIVO
+
+Tablet:
+- Hogar como pantalla de uso diario y voz como acción principal.
+- Estado de conexión y micrófono honestos, acciones grandes, pocas decisiones.
+- Exterior separado de mediciones interiores. Sin datos inventados.
+- Acciones rápidas y modos; detalle del asistente secundario y resumido.
+- Sidebar recogido y navegación suficiente dentro del panel.
+- El futuro plano 3D se incorpora cuando exista un modelo de la vivienda y
+  entidades enlazadas. No se muestra una maqueta genérica ni un hueco permanente.
+
+Móvil:
+- Sensores y datos domésticos, presencia individual, lista de compra y modos.
+- Información esencial primero; historial y detalles por demanda.
+- Temperatura interior sólo al existir sensores reales.
+- Enlaces a tareas, historial y mapa únicamente si el panel está disponible.
+- Administración queda fuera de la navegación cotidiana. Un administrador
+  puede entrar voluntariamente a su experiencia de mantenimiento.
+
+Ordenador / miniPC:
+- Administración como inicio: salud, incidencias, integraciones, automatizaciones,
+  copias y herramientas nativas de Home Assistant.
+- El control cotidiano de la tablet no ocupa el centro de esta experiencia.
+- Voz y tablet (/stark-system/salud) queda como diagnóstico secundario.
+- No se ocultan privilegios reales al administrador; se organiza su trabajo.
+
+Identidad visual:
+- Azul profundo, tipografía clara, espaciado generoso y acentos medidos.
+- Símbolo discreto; títulos funcionales Hogar, Datos y Administración.
+- El identificador interno del tema sigue siendo Stark para mantener compatibilidad.
+- No se repite la palabra de marca en cada bloque, notificación o acción.
+- Estados vacíos útiles, botones de al menos 44 px y foco visible.
+
+3. CUENTA, PERFIL Y SESIÓN SON COSAS DIFERENTES
+
+Una persona es la entidad de presencia. Una cuenta sirve para iniciar sesión.
+Una cuenta de tablet no tiene por qué representar a un habitante, y no se debe
+duplicar la presencia de alguien al crear una segunda cuenta de administración.
+
+La presentación puede variar en la sesión según el dispositivo y el permiso
+nativo, manteniendo una misma cuenta. El módulo household-shell.js coordina esa
+presentación; no reescribe preferencias nativas al redimensionar la ventana.
+Esto permite una interfaz responsive sin exigir dos cuentas a cada persona.
+
+Una asignación explícita por ID tiene prioridad sobre la selección inicial por
+dispositivo. Pablo tendrá la experiencia móvil asignada también si abre esa
+cuenta en un PC, pero seguirá pudiendo entrar en /hogar-admin/inicio porque
+es propietario y administrador. Hogar será la cuenta de trabajo para miniPC,
+PC o portátil cuando se cree y se registre su ID. Hasta entonces no se enlaza
+por coincidencia de nombre ni se inventa una identidad para esa cuenta.
+
+Las preferencias NATIVAS de panel inicial y orden/ocultación del sidebar están
+vinculadas a la cuenta en el frontend instalado 20261028.8. Guardarlas desde el
+móvil afecta a la misma cuenta al entrar en otro dispositivo.
+La opción Siempre ocultar sidebar es local al navegador/app.
+
+Por tanto:
+- Una misma cuenta puede usar las distintas experiencias de presentación.
+- Si se quieren permisos reales distintos, conviene separar la cuenta de
+  administración de la cuenta cotidiana.
+- Si se quieren dos configuraciones nativas persistentes de sidebar con una
+  sola cuenta, se necesita una capa por navegador, como Browser Mod.
+- No es correcto afirmar que dos cuentas son siempre obligatorias.
+
+Browser Mod ya está instalado. Sus opciones por navegador son una alternativa
+explícita; no se cambian automáticamente en esta fase. El sidebar sincronizado
+nativo puede impedir que se aplique el ajuste Browser/Global de Browser Mod.
+Antes de limpiar ese ajuste hay que exportarlo. El panel inicial por navegador
+requiere Sync Browser ID to login session; los ajustes User tienen prioridad
+sobre Browser y Global. El acceso de emergencia documentado por Browser Mod es
+añadir ?disableBrowserModFrontendSettings a una URL.
+
+4. SIDEBAR COHERENTE Y SIN DESTINOS HUÉRFANOS
+
+Cada perfil declara sidebar_visible, sidebar_hidden y sidebar_order.
+Las listas son intención de presentación, no una concesión de acceso.
+
+La capa de sesión debe calcular los elementos efectivos a partir de:
+1. Lista permitida por el perfil o excepción confirmada.
+2. Panel realmente registrado en hass.panels para la sesión.
+3. Permiso nativo: un usuario normal no recibe enlaces de administración.
+4. En Lovelace, existencia de al menos una vista visible para esa cuenta.
+5. Existencia de la ruta y contexto de navegación; no usar anclas vacías ni
+   redirigir silenciosamente a una pantalla sin contenido.
+
+Un panel sin vista utilizable se retira del menú de esa sesión. Un destino
+eliminado no puede seguir habilitado. Los paneles nuevos no clasificados se
+mantienen fuera del menú gestionado hasta incorporarlos deliberadamente.
+Los paneles internos profile, app, notfound y _my_redirect no se tratan como
+pantallas domésticas ni se añaden al menú por aparecer en el registro.
+
+Destinos propuestos:
+- Tablet: Hogar.
+- Móvil: Hogar, Tareas, Historial y Mapa, filtrados por disponibilidad.
+- Escritorio admin: Administración, Historial y Actividad en la navegación
+  principal; Configuración conserva su posición en el pie nativo del sidebar.
+- Los alias antiguos /stark-control/control y /stark-system/salud se conservan
+  para compatibilidad y mantenimiento, pero no como entradas principales.
+
+Configuración, Notificaciones y Perfil pertenecen al pie nativo y no se promete
+moverlos libremente dentro de la navegación principal. sidebar_order de admin
+declara hogar-admin, history, logbook, config; config se materializa en su
+posición fija inferior y sólo se muestra en la experiencia administrativa.
+El menú efectivo procede de la configuración del perfil y sus excepciones;
+no se mantiene una segunda lista independiente que pueda quedar desactualizada.
+
+Antes de navegar, se vuelve a resolver el destino. Si dejó de estar disponible,
+el panel muestra una explicación y un retorno válido a su inicio.
+No se fuerza un bucle de redirecciones si el panel preferido no está accesible.
+
+La visibilidad de una pestaña de Lovelace es sólo visual: su URL sigue pudiendo
+abrirse. La prohibición de los paneles administrativos debe imponerse con
+require_admin y los permisos del backend. Una cuenta normal no equivale a un
+rol de acceso granular a entidades. El shell no es una barrera de seguridad.
+
+5. CÓMO REGISTRAR NUEVAS CUENTAS
+
+Realizar estos pasos desde una sesión del propietario o de un administrador:
+
+Tablet de pared:
+1. Configuración > Personas > pestaña Usuarios > Añadir usuario.
+2. Crear una cuenta propia para el dispositivo, con contraseña individual.
+3. Dejar Administrador desactivado. Activar Sólo acceso local si la tablet sólo
+   debe conectarse desde la red de casa.
+4. No asociarla a una persona para medir presencia. La cuenta no debe contarse
+   como ocupante.
+5. Entrar en la tablet y abrir /hogar-tablet/inicio.
+6. Seleccionar tema azul y presentación de tablet; comprobar audio, micrófono,
+   despertar y retorno desde reposo en el dispositivo físico.
+
+Habitante con móvil:
+1. Configuración > Personas > añadir o abrir la persona real.
+2. Activar Permitir inicio de sesión y crear o vincular su cuenta individual.
+3. Dejar Administrador desactivado para uso doméstico normal.
+4. Entrar desde Companion, abrir /hogar-movil/inicio y conceder sólo los sensores
+   y la ubicación que la persona quiera utilizar.
+5. Vincular el tracker a esa misma persona; no crear personas duplicadas.
+6. No activar Sólo acceso local si se pretende usar el móvil desde fuera de la
+   red de casa. El acceso remoto requiere una conexión remota configurada.
+
+Ordenador de administración:
+1. Para el acceso solicitado Hogar: Configuración > Personas > Usuarios >
+   Añadir usuario. Nombre visible Hogar y nombre de inicio hogar, o el nombre
+   que se decida antes de crearla. Definir su contraseña en Home Assistant.
+2. Activar Administrador para esa cuenta destinada a mantener el sistema.
+3. Abrir /hogar-admin/inicio. Activar el modo avanzado del perfil cuando
+   alguna herramienta nativa lo requiera.
+4. Registrar el ID real devuelto por Home Assistant en existing_user_id y
+   cambiar assignment_status de pending_creation a confirmed. Incorporar ese
+   mismo ID al manifiesto de presentación; no resolverlo automáticamente por
+   el nombre Hogar, que podría coincidir con otra cuenta.
+5. Mantener una sesión del propietario funcional durante la incorporación.
+
+No se solicitan contraseñas en el chat ni se guardan en perfiles o planes.
+No se recomienda compartir la cuenta de la tablet entre residentes.
+La matriz users ya contiene Panel y Pablo con IDs verificados, y Hogar con alta
+pendiente. Para añadir otro habitante, crear su cuenta con el nombre elegido y
+asignar su ID a resident_mobile. No se exige llamarlo pablo, hogar o panel.
+
+6. HERENCIA Y VALIDACIÓN DE PERFILES
+
+profiles.schema.json utiliza JSON Schema 2020-12.
+Resolver configuration del perfil y después overrides del usuario.
+Objetos se combinan por clave. Las listas se sustituyen completas.
+Un campo ausente de overrides hereda; null también hereda cuando el esquema
+lo admite. [] representa una lista vacía.
+Un override no puede modificar el permiso nativo mediante presentación.
+
+Validar además del esquema:
+- account_key e existing_user_id únicos; no asignar cuentas de sistema.
+- assignment_status confirmed exige ID real; pending_creation exige ID null y
+  desired_username. Un registro pendiente no puede activarse por coincidencia
+  de nombre, ni registrarse como si la cuenta ya existiera.
+- sidebar_visible y sidebar_hidden sin solapamiento.
+- sidebar_order coincide exactamente con los visibles, sin repeticiones.
+- El panel de inicio pertenece al menú previsto y existe en la sesión.
+- Un usuario normal nunca obtiene experiencia admin por una excepción visual.
+- Cada enlace y vista tiene destino real. La matriz se reevalúa al cambiar
+  paneles, sesión o disponibilidad; no basta con validar el JSON una vez.
+- status no es una orden de ejecución. ready_for_review significa diseño
+  completo, no usuarios creados ni preferencias nativas aplicadas.
+
+Migración v1 -> v2:
+admin_pc -> admin_desktop; normal_mobile -> resident_mobile;
+admin_tablet -> wall_tablet (permiso recomendado user); admin_mobile se mantiene
+como variante opcional. La migración del archivo no cambia cuentas actuales.
+
+7. DESPLIEGUE, PRUEBAS Y RECUPERACIÓN
+
+Preparar copias de paneles, recursos, preferencias y archivos afectados.
+La cuenta propietaria debe conservar acceso a Configuración.
+Crear/actualizar paneles sin retirar los alias antiguos durante las pruebas.
+Probar usuario normal, administrador y presentaciones móvil/tablet/escritorio,
+incluyendo URL directa, sidebar, reconexión y cambio de sesión.
+La prueba en navegador no sustituye la prueba física de voz en la tablet.
+
+Las preferencias nativas frontend/set_user_data se guardan en la cuenta de la
+sesión autenticada; no se presupone que un administrador pueda pasar user_id
+para escribir las de otra cuenta. Las opciones locales se inicializan en el
+dispositivo correspondiente. Nunca editar .storage para saltarse ese límite.
+
+Para revertir: restaurar archivos, recursos, paneles y preferencias exportadas;
+retirar únicamente los recursos nuevos de esta operación; conservar cuentas
+existentes, propietario y permisos anteriores. Una eventual cuenta nueva sólo
+se desactiva si la operación de creación fue autorizada y quedó registrada.
+Este documento no autoriza cambios de cuentas por sí solo.
+
+Asignador de perfiles para cuentas ya creadas:
+python homeassistant/tools/assign_household_profile.py --list
+python homeassistant/tools/assign_household_profile.py --user-id ID_REAL --profile resident_mobile
+El segundo comando sólo previsualiza. Añadir --apply guarda el plan y el
+manifiesto remoto, conserva una copia anterior y comprueba la lectura posterior.
+Para completar Hogar tras crearla manualmente:
+python homeassistant/tools/assign_household_profile.py --user-id ID_REAL --profile admin_desktop --account-key hogar
+Revisar la previsualización y repetir con --apply. El ID se obtiene con --list;
+nunca se busca automáticamente por el nombre Hogar. Recargar el navegador para
+cargar la asignación nueva. La herramienta no crea cuentas ni modifica permisos.
+
+8. FUENTES PRIMARIAS COMPROBADAS
+
+Cuentas, personas y preferencias:
+https://www.home-assistant.io/docs/configuration/user-configuration/
+Paneles nativos y condiciones de aparición:
+https://www.home-assistant.io/dashboards/dashboards/
+Visibilidad de vistas; no restringe la URL:
+https://www.home-assistant.io/dashboards/views/#visible
+Frontend de la versión instalada: datos por cuenta y selector de panel:
+https://github.com/home-assistant/frontend/blob/20261028.8/src/data/frontend.ts
+https://github.com/home-assistant/frontend/blob/20261028.8/src/panels/profile/ha-pick-dashboard-row.ts
+Sidebar de la versión instalada:
+https://github.com/home-assistant/frontend/blob/20261028.8/src/dialogs/sidebar/dialog-edit-sidebar.ts
+Ajustes por navegador y precedencia de Browser Mod:
+https://github.com/thomasloven/hass-browser_mod/blob/master/documentation/configuration-panel.md

@@ -1,0 +1,95 @@
+{
+  "alias": "Stark · Recuperar VACA",
+  "mode": "single",
+  "max_exceeded": "silent",
+  "sequence": [
+    {
+      "condition": "template",
+      "value_template": "{{ states('assist_satellite.vaca_samsung_smt515_4928') not in ['listening','processing','responding'] }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ (as_timestamp(now()) - as_timestamp(states('input_datetime.stark_recuperacion_vaca'), 0)) > 600 }}"
+    },
+    {
+      "action": "input_datetime.set_datetime",
+      "target": {
+        "entity_id": "input_datetime.stark_recuperacion_vaca"
+      },
+      "data": {
+        "timestamp": "{{ as_timestamp(now()) }}"
+      }
+    },
+    {
+      "action": "homeassistant.reload_config_entry",
+      "continue_on_error": true,
+      "data": {
+        "entry_id": "{{ config_entry_id('assist_satellite.vaca_samsung_smt515_4928') or '01M8M638ZBF8C581W1SPFFSJ7D' }}"
+      }
+    },
+    {
+      "delay": {
+        "seconds": 2
+      }
+    },
+    {
+      "wait_template": "{{ is_state('binary_sensor.vaca_samsung_smt515_4928_connected','on') }}",
+      "timeout": {
+        "seconds": 20
+      },
+      "continue_on_timeout": true
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ wait.completed and states('sensor.vaca_samsung_smt515_4928_current_path') in ['/home/overview'] }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "vaca.send_event",
+          "continue_on_error": true,
+          "target": {
+            "entity_id": "assist_satellite.vaca_samsung_smt515_4928"
+          },
+          "data": {
+            "event_name": "navigate",
+            "event_value": {
+              "url": "/hogar-tablet/inicio"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ not wait.completed }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "persistent_notification.create",
+          "data": {
+            "notification_id": "stark_recuperacion_vaca",
+            "title": "Tablet Stark: revisar conexión",
+            "message": "La recuperación automática no ha restablecido la conexión. No se repetirán intentos durante diez minutos."
+          }
+        }
+      ],
+      "else": [
+        {
+          "action": "persistent_notification.dismiss",
+          "data": {
+            "notification_id": "stark_recuperacion_vaca"
+          }
+        }
+      ]
+    },
+    {
+      "action": "script.stark_reconciliar_tablet"
+    }
+  ]
+}

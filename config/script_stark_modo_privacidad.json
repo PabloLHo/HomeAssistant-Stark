@@ -1,0 +1,26 @@
+{
+  "alias": "Stark · Modo privacidad 30 minutos",
+  "description": "Silencia micrófono y desactiva detección por cámara durante 30 minutos",
+  "icon": "mdi:shield-lock-outline",
+  "mode": "restart",
+  "sequence": [
+    {
+      "action": "timer.start",
+      "target": {
+        "entity_id": "timer.stark_privacidad"
+      },
+      "data": {
+        "duration": 1800
+      }
+    },
+    {
+      "action": "input_boolean.turn_on",
+      "target": {
+        "entity_id": "input_boolean.stark_modo_privacidad"
+      }
+    },
+    {
+      "action": "script.stark_reconciliar_privacidad"
+    }
+  ]
+}

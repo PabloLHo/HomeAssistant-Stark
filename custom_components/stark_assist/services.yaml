@@ -1,0 +1,9 @@
+check_engine:
+  name: Comprobar Gemini
+  description: Comprueba que los modelos sean accesibles. No genera texto ni ejecuta herramientas.
+reset_engine:
+  name: Permitir nueva prueba de Gemini
+  description: Abre de nuevo el circuito para la próxima consulta. No repite peticiones anteriores.
+self_test:
+  name: Comprobar respuestas de fallo
+  description: Devuelve los mensajes para los errores conocidos sin provocar fallos reales.

@@ -1,0 +1,86 @@
+ESTADO BASE DEFINIDO — HOME ASSISTANT STARK (FASE VM PREVIA A MINIPC)
+Fecha de cierre: 29 de noviembre de 2026 · 20:04 Europe/Madrid
+Servidor auditado por MCP: http://192.168.1.43/api/mcp
+
+1. RESUMEN DE SALUD VERIFICADA EN VIVO
+- Home Assistant OS 18.4 · Core 2026.11.3 · Supervisor 2026.11.0 · Frontend 20261028.8 · Python 3.14.10
+- Entorno actual: VM x86_64 (2 vCPUs, 4 GB RAM, 30,8 GB disco / 13,3 GB libres)
+- Reparaciones activas: 0
+- Errores o advertencias en system_log tras reinicio: 0
+- Actualizaciones pendientes: 0
+- Configuración nativa (check_config): valid
+- Desviación repositorio vs servidor (deploy_experiences.py): 0 cambios pendientes
+- Motores IA Stark Assist (4/4): jarvis, friday, edith y vision -> accessible: true, generation_verified: true (models/gemini-3.1-flash-lite)
+- Batería de pruebas: 32/32 tests Python OK · 8/8 tests Node OK · 10/10 vistas/interacciones Chromium E2E OK
+
+2. ÁREAS OFICIALES Y UBICACIÓN DE HARDWARE ACTUAL
+- salon      -> Salón / Entrada (alias: Salón, Entrada, Recibidor)
+                Dispositivos asignados: VACA samsung_smt515_4928, Tablet (Browser Mod)
+- cocina     -> Cocina (alias: Cocina) — lista para dispositivos en MiniPC
+- dormitorio -> Dormitorio (alias: Cuarto, Habitación) — lista para dispositivos en MiniPC
+- bano       -> Baño (alias: Aseo, Cuarto de baño) — lista para dispositivos en MiniPC
+- Etiquetas semánticas creadas (5): luz_principal, luz_ambiente, confort, seguridad, energia.
+
+3. CUENTAS, ROLES Y DASHBOARDS VINCULADOS
+- Panel (id: 5259686e331c4f3b8b9ff916a411d277 | system-users | local_only)
+  -> Perfil: wall_tablet | Ruta: /hogar-tablet/inicio | Sidebar oculto | HUD holográfico nativo exclusivo
+- Pablo (id: bf8e60b1fe34422cb8bc1f3cba379531 | system-admin | owner)
+  -> Perfil: admin_mobile | Ruta: /hogar-movil/inicio | Acceso directo a /hogar-admin/inicio y vistas previas
+- Hogar (id: ded83fc468604502aeed05151cd9a86c | system-admin | local_only)
+  -> Perfil: admin_desktop | Ruta: /hogar-admin/inicio | Sidebar administrativo con Configuración
+- Dashboards activos: hogar-tablet, hogar-movil, hogar-admin, map; oculto de soporte: stark-system (admin).
+- Módulos desplegados:
+  - /local/stark/household-panel.js?v=dfe655f4b065
+  - /local/stark/household-shell.mjs?v=5c484280ddfc
+  - /local/stark/household-experiences.json (0 cuentas pendientes)
+  - /local/ias-orb.html (v17, animación live corregida)
+
+4. PIPELINES DE VOZ Y ADD-ONS
+- Jarvis (ES) [preferido]: conversation.stark_jarvis | stt.faster_whisper (es) | tts.piper (es_ES-jarvis-medium) | openWakeWord (hey_jarvis) | local_first: true
+- Friday (ES): conversation.stark_friday | stt.faster_whisper (es) | tts.google_ai_tts (es-ES, aoede) | local_first: true
+- Edith (ES): conversation.stark_edith | stt.faster_whisper (es) | tts.google_ai_tts (es-ES, kore) | local_first: true
+- Vision (ES): conversation.stark_vision | stt.faster_whisper (es) | tts.piper (es_ES-davefx-medium) | local_first: true
+- Asistente local completo: conversation.home_assistant | stt.speech_to_phrase (es) | tts.piper (es_ES-jarvis-medium) | 100% local
+- Add-ons activos (8): Whisper 3.6.1 (es, vad_clip: true), Piper 2.5.4, Speech-to-Phrase 1.4.5 (Wyoming activo),
+  openWakeWord 2.1.1 (threshold: 0.5), Mosquitto broker 7.1.3, File editor 6.3.1, Samba share 12.11.0, Terminal & SSH 10.6.0.
+- Exposición a Assist (23 entidades, 0 no disponibles):
+  weather.casa, todo.lista_de_la_compra, input_select.stark_modo_casa, input_select.stark_ritmo_casa,
+  input_select.stark_modo_pantalla, input_select.ia_activa_tablet, input_boolean.pantalla_apagada_tablet,
+  input_text.stark_nota_hogar, entidades activas de VACA y 9 scripts domésticos seguros.
+
+5. ESTADO DE LA TABLET WALL PANEL (SALÓN / ENTRADA)
+- VACA 0.14.1: binary_sensor.vaca_samsung_smt515_4928_connected = on
+- Asistente: Jarvis (ES) | Wake word: Hey Jarvis | Saludo: Que Quiere Senor
+- Audio: Built-in Mic (bottom) | Supresión de ruido: medium | Conversación continua: on | Volumen: 6/15 (día) / 3/15 (noche)
+- Presencia y pantalla: motion_detection = motion (sensibilidad 70) | screen_on_with_motion = on | screen_on_with_bump = on |
+  screen_on_with_wake_word = on | auto_brightness = off | orientation = landscape | video_stream_enabled = off
+- Brillo y reposo en 3 etapas: 0–20 s dashboard activo (75% día / 5% noche) -> 20 s–5 min Ambient Display con orbe latente + reloj + tiempo (12% día) -> > 5 min o noche apagado real de pantalla LCD (stark_apagado_pantalla = 300 s).
+- Interacción: tocar el orbe lo cierra limpio sin ghost-click y vuelve al dashboard (script.stark_registrar_actividad); hablar con wake word activa el orbe de voz.
+- Modo Kiosko: household-shell.mjs oculta la cabecera nativa de HA en la tablet y aplica paleta nocturna cálida automática.
+- Browser Mod: stark_usar_browser_mod = off (desactivado el refresco cada 10 min; HUD 100% nativo).
+- Nota física pendiente: comprobar sesión del WebView en la tablet (usuario panel) y lectura real de batería (actualmente reporta 0% en Android 11; añadir enchufe inteligente 25%-80% al pasar a MiniPC).
+
+6. AUTOMATIZACIONES (17/17 ON) Y SCRIPTS (14)
+- Scripts (14): stark_reconciliar_tablet, stark_despertar_tablet, stark_mostrar_hud, stark_pausar_microfono,
+  stark_reanudar_microfono, stark_revisar_pausa_microfono, stark_recuperar_vaca, stark_recuperar_browser,
+  stark_buenos_dias, stark_buenas_noches, stark_modo_privacidad, stark_salir_privacidad,
+  stark_anuncio_hogar, stark_temporizador_rapido.
+- Automatizaciones (17): actividad/latencia voz, pantalla/presencia/reposo, sincronizar asistente y saludo,
+  tema azul global, fin pausa micrófono, recuperar VACA, recuperar navegador, guardián periódico,
+  aviso fallo copia HA, aviso copia PC atrasada, retirar avisos resueltos, gestos 2 dedos tablet,
+  fin privacidad, fin temporizador rápido, salidas/llegadas Pablo (notificación accionable iPhone),
+  briefing matinal al detectar rostro (apagado por defecto, activable desde Administración), alerta batería baja tablet.
+
+7. CHECKLIST PARA LA FUTURA MIGRACIÓN A MINIPC
+1. Crear copia completa de HA OS en la VM y verificar sincronización SHA-256 en el PC.
+2. Restaurar copia completa en el MiniPC (manteniendo IP fija 192.168.1.43 o actualizando DNS/VACA/.env).
+3. Conectar coordinador Zigbee (recomendado Ethernet/PoE como SLZB-06) + Zigbee2MQTT sobre Mosquitto ya instalado.
+4. Añadir dispositivos asignándolos a las 4 áreas existentes (Salón / Entrada, Cocina, Dormitorio, Baño):
+   los paneles Tablet y Móvil poblarán automáticamente luces, clima y sensores interiores sin cambiar código.
+5. Enchufe inteligente para la tablet (carga automática 25%-80%) y validación física de wake word / rostro / gestos.
+
+Evidencia generada:
+- homeassistant/artifacts/home-audit.json
+- homeassistant/artifacts/role-deployment.json
+- homeassistant/artifacts/role-verification.json
+- homeassistant/artifacts/roles-native-final/*.png

@@ -1,0 +1,48 @@
+{
+  "id": "stark_health_guardian",
+  "alias": "Stark · Revisar conexiones tras arranque y periódicamente",
+  "triggers": [
+    {
+      "trigger": "homeassistant",
+      "event": "start",
+      "id": "inicio"
+    },
+    {
+      "trigger": "time_pattern",
+      "minutes": "/5",
+      "id": "revision"
+    }
+  ],
+  "actions": [
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.id | default('') == 'inicio' }}"
+        }
+      ],
+      "then": [
+        {
+          "delay": {
+            "seconds": 90
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ states('binary_sensor.vaca_samsung_smt515_4928_connected') in ['off','unavailable'] and (states['binary_sensor.vaca_samsung_smt515_4928_connected'] is not none and (as_timestamp(now()) - as_timestamp(states['binary_sensor.vaca_samsung_smt515_4928_connected'].last_changed)) >= 90) }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "script.stark_recuperar_vaca"
+        }
+      ]
+    }
+  ],
+  "mode": "single",
+  "max_exceeded": "silent"
+}

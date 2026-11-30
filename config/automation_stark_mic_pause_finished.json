@@ -1,0 +1,25 @@
+{
+  "id": "stark_mic_pause_finished",
+  "alias": "Stark · Fin de pausa temporal del micrófono",
+  "triggers": [
+    {
+      "trigger": "event",
+      "event_type": "timer.finished",
+      "event_data": {
+        "entity_id": "timer.stark_microfono"
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "template",
+      "value_template": "{{ is_state('input_boolean.stark_pausa_microfono','on') }}"
+    }
+  ],
+  "actions": [
+    {
+      "action": "script.stark_reanudar_microfono"
+    }
+  ],
+  "mode": "single"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "stark_bateria_tablet",
+  "alias": "Stark · Aviso de batería baja en la tablet",
+  "triggers": [
+    {
+      "trigger": "template",
+      "value_template": "{{ (states('sensor.vaca_samsung_smt515_4928_battery') | int(0)) > 0 and (states('sensor.vaca_samsung_smt515_4928_battery') | int(100)) <= 15 and not is_state('binary_sensor.vaca_samsung_smt515_4928_battery_charging','on') }}",
+      "for": {
+        "minutes": 5
+      }
+    }
+  ],
+  "actions": [
+    {
+      "action": "persistent_notification.create",
+      "data": {
+        "notification_id": "stark_bateria_tablet",
+        "title": "Batería baja en la tablet del Salón / Entrada",
+        "message": "La tablet del panel está por debajo del 15% sin cargar. Comprueba el cable de alimentación."
+      }
+    },
+    {
+      "action": "notify.mobile_app_iphone_de_pablo",
+      "continue_on_error": true,
+      "data": {
+        "title": "Tablet del Salón: batería baja",
+        "message": "La tablet del panel está por debajo del 15% sin cargar."
+      }
+    }
+  ],
+  "mode": "single"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "stark_vaca_recovery",
+  "alias": "Stark · Recuperar VACA desconectado",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.vaca_samsung_smt515_4928_connected",
+      "to": "off",
+      "for": {
+        "seconds": 90
+      }
+    }
+  ],
+  "actions": [
+    {
+      "action": "script.stark_recuperar_vaca"
+    }
+  ],
+  "mode": "single"
+}

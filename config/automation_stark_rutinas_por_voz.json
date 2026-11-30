@@ -1,0 +1,149 @@
+{
+  "id": "stark_rutinas_por_voz",
+  "alias": "Stark · Rutinas por voz",
+  "mode": "parallel",
+  "max": 4,
+  "triggers": [
+    {
+      "trigger": "conversation",
+      "command": [
+        "buenos días",
+        "activa ambiente de día"
+      ],
+      "id": "dia"
+    },
+    {
+      "trigger": "conversation",
+      "command": [
+        "buenas noches",
+        "activa ambiente nocturno"
+      ],
+      "id": "noche"
+    },
+    {
+      "trigger": "conversation",
+      "command": [
+        "resumen del hogar",
+        "dame el resumen del día"
+      ],
+      "id": "resumen"
+    },
+    {
+      "trigger": "conversation",
+      "command": [
+        "pon diez minutos",
+        "pon un temporizador de diez minutos",
+        "activa el temporizador rápido"
+      ],
+      "id": "reloj"
+    },
+    {
+      "trigger": "conversation",
+      "command": [
+        "qué queda en la lista de la compra",
+        "qué me falta comprar"
+      ],
+      "id": "compra"
+    }
+  ],
+  "actions": [
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'dia' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "script.stark_buenos_dias"
+            },
+            {
+              "set_conversation_response": "He activado el ambiente de día."
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'noche' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "script.stark_buenas_noches"
+            },
+            {
+              "set_conversation_response": "He activado el ambiente nocturno."
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'resumen' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "script.stark_resumen_hogar",
+              "response_variable": "resumen"
+            },
+            {
+              "set_conversation_response": "{{ resumen.mensaje }}"
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'reloj' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "script.stark_temporizador_rapido",
+              "data": {
+                "minutos": 10
+              }
+            },
+            {
+              "set_conversation_response": "Temporizador de diez minutos iniciado."
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'compra' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "todo.get_items",
+              "response_variable": "compra",
+              "continue_on_error": true,
+              "target": {
+                "entity_id": "todo.lista_de_la_compra"
+              },
+              "data": {
+                "status": [
+                  "needs_action"
+                ]
+              }
+            },
+            {
+              "set_conversation_response": "{% set pendientes = compra.get('todo.lista_de_la_compra', {}).get('items', []) if compra is defined else [] %}{% if compra is not defined %}La lista de la compra no está disponible.{% elif pendientes %}Queda: {{ pendientes[:5] | map(attribute='summary') | join(', ') }}{% if pendientes | count > 5 %} y {{ pendientes | count - 5 }} más{% endif %}.{% else %}No hay nada pendiente en la lista de la compra.{% endif %}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

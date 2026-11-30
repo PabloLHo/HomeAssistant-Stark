@@ -1,0 +1,75 @@
+{
+  "id": "stark_resolved_alerts",
+  "alias": "Stark · Retirar avisos resueltos",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.vaca_samsung_smt515_4928_connected",
+      "to": "on",
+      "id": "vaca"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.stark_copia_externa_atrasada",
+      "to": "off",
+      "id": "external"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "sensor.backup_last_successful_automatic_backup",
+      "id": "backup"
+    }
+  ],
+  "actions": [
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.id == 'vaca' }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "persistent_notification.dismiss",
+          "data": {
+            "notification_id": "stark_recuperacion_vaca"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.id == 'external' }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "persistent_notification.dismiss",
+          "data": {
+            "notification_id": "stark_external_backup_stale"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.id == 'backup' and trigger.from_state is not none and as_timestamp(trigger.from_state.state, 0) > 0 and as_timestamp(trigger.to_state.state, 0) > as_timestamp(trigger.from_state.state, 0) }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "persistent_notification.dismiss",
+          "data": {
+            "notification_id": "stark_backup_failed"
+          }
+        }
+      ]
+    }
+  ],
+  "mode": "queued",
+  "max": 5
+}

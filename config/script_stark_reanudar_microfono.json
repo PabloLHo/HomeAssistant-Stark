@@ -1,0 +1,53 @@
+{
+  "alias": "Stark · Reanudar micrófono",
+  "icon": "mdi:microphone",
+  "mode": "restart",
+  "sequence": [
+    {
+      "action": "timer.cancel",
+      "target": {
+        "entity_id": "timer.stark_microfono"
+      }
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ not (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) and (is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and states('switch.vaca_samsung_smt515_4928_mute') in ['on', 'off']) }}"
+    },
+    {
+      "variables": {
+        "before_pause": "{{ states('input_text.stark_pausa_mute_previo') if is_state('input_boolean.stark_pausa_microfono', 'on') else 'off' }}"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ before_pause in ['on', 'off'] and states('switch.vaca_samsung_smt515_4928_mute') != before_pause }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "switch.turn_{{ before_pause }}",
+          "target": {
+            "entity_id": "switch.vaca_samsung_smt515_4928_mute"
+          }
+        }
+      ]
+    },
+    {
+      "action": "input_boolean.turn_off",
+      "target": {
+        "entity_id": "input_boolean.stark_pausa_microfono"
+      }
+    },
+    {
+      "action": "input_text.set_value",
+      "target": {
+        "entity_id": "input_text.stark_pausa_mute_previo"
+      },
+      "data": {
+        "value": ""
+      }
+    }
+  ]
+}

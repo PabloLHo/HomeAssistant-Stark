@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Archivo interactivo de las inteligencias artificiales de Stark: J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H. y Visión.">
+<meta name="theme-color" content="#06090d">
+<meta name="color-scheme" content="dark">
+<title>STARK · Interfaz de presencia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 24L19 4h6L13 24zm9 4L28 8h-6L10 28z' fill='%23dcb070'/%3E%3C/svg%3E">
+<style>
+  :root { --primary: #ff9d22; --secondary: #ffe7a4; --rgb: 255,157,34; --dim: rgba(var(--rgb),.19); --muted: #8d989f; --bg: #06090d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { color: #d4dadd; background: var(--bg); font-family: Consolas, 'SFMono-Regular', 'Liberation Mono', monospace; font-size: 11px; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--secondary); outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  .hud-wrapper { position: relative; width: 100%; height: 100%; min-height: 100dvh; isolation: isolate; background: radial-gradient(ellipse at 50% 44%, rgba(var(--rgb),.026), transparent 52%); }
+  .hud-wrapper::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .3; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.12' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E"); }
+  .hud-wrapper::after { content: ''; position: absolute; z-index: -1; inset: 110px 30px 200px; pointer-events: none; opacity: .25; background: linear-gradient(90deg, transparent calc(50% - .5px), #34414c 50%, transparent calc(50% + .5px)), linear-gradient(transparent calc(50% - .5px), #34414c 50%, transparent calc(50% + .5px)); }
+  #holo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .hud-header { position: absolute; z-index: 2; top: 25px; left: 34px; right: 34px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .wordmark { display: flex; align-items: center; gap: 12px; }
+  .stark-mark { width: 27px; height: 31px; color: #a8b3bc; }
+  .brand-name { font-family: 'Arial Narrow', 'Segoe UI', sans-serif; font-size: 18px; letter-spacing: .22em; font-weight: 650; line-height: 1; }
+  .brand-sub { margin-top: 5px; font-size: 7px; letter-spacing: .23em; color: var(--muted); }
+  .header-note { margin-top: 2px; line-height: 1.9; font-size: 8px; letter-spacing: .15em; color: var(--muted); text-align: right; }
+  .header-note strong { font-weight: 400; color: #b7c2c8; }
+  .online-dot { display: inline-block; width: 4px; height: 4px; margin-right: 7px; background: var(--primary); box-shadow: 0 0 7px rgba(var(--rgb),.3); vertical-align: 2px; }
+  .hud-panel { position: absolute; top: 44%; transform: translateY(-50%); z-index: 2; width: clamp(136px, 14vw, 190px); font-size: 9px; }
+  .hud-panel.left { left: 35px; }
+  .hud-panel.right { right: 35px; text-align: right; }
+  .panel-title { margin: 0 0 19px; color: var(--muted); font-size: 8px; font-weight: 400; letter-spacing: .16em; }
+  .panel-title::before { content: ''; display: inline-block; width: 13px; height: 1px; margin-right: 8px; vertical-align: 3px; background: var(--primary); opacity: .65; }
+  .profile-title { margin: 0; font-family: 'Arial Narrow', 'Segoe UI', sans-serif; font-size: clamp(18px, 2.4vw, 30px); font-weight: 300; letter-spacing: .08em; line-height: 1.2; color: var(--secondary); }
+  .profile-sub { color: #a4afb6; font-size: 9px; line-height: 1.7; letter-spacing: .03em; margin: 9px 0 28px; max-width: 180px; text-wrap: pretty; }
+  .metric { display: flex; justify-content: space-between; gap: 6px; padding: 7px 0; border-bottom: 1px solid #182027; font-size: 8px; font-variant-numeric: tabular-nums; }
+  .metric dt { color: var(--muted); }
+  .metric dd { color: #c3cbd0; margin: 0; text-align: right; }
+  .metric .accent { color: var(--primary); }
+  .micro-caption { color: #717f89; font-size: 7px; letter-spacing: .14em; line-height: 1.9; }
+  .channel-name { color: var(--secondary); font-size: 11px; letter-spacing: .12em; margin: 0 0 13px; }
+  .wave-bars { height: 51px; display: flex; align-items: center; justify-content: space-between; gap: 3px; border-top: 1px solid #182027; border-bottom: 1px solid #182027; margin: 14px 0 8px; padding: 8px 1px; }
+  .wave-bar { flex: 1; height: 100%; transform: scaleY(.08); background: var(--primary); opacity: .6; transition: transform 110ms linear; }
+  .signal-scale { display: flex; justify-content: space-between; font-size: 7px; color: #74828c; font-variant-numeric: tabular-nums; }
+  .orb-caption { position: absolute; z-index: 2; left: 50%; top: calc(46% + min(25vw, 31vh) + 27px); transform: translateX(-50%); text-align: center; white-space: nowrap; pointer-events: none; }
+  .orb-caption span { font-size: 7px; color: #7e8a93; letter-spacing: .22em; }
+  .orb-caption b { color: var(--primary); font-weight: 400; }
+  .hud-footer { position: absolute; bottom: max(23px, env(safe-area-inset-bottom)); left: 34px; right: 34px; z-index: 3; }
+  .status-line { display: flex; justify-content: center; gap: 10px; align-items: center; margin-bottom: 24px; }
+  .status-light { width: 4px; height: 4px; background: var(--primary); box-shadow: 0 0 8px rgba(var(--rgb),.5); }
+  #status-badge { font-size: 9px; font-weight: 400; letter-spacing: .2em; color: var(--secondary); }
+  #controls-wrap { max-width: 860px; margin: 0 auto; }
+  .ai-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #263039; border-bottom: 1px solid #263039; }
+  .ai-btn { position: relative; padding: 15px 12px 13px; border: 0; background: transparent; color: #8d999f; text-align: left; cursor: pointer; transition: color 220ms, background 220ms; }
+  .ai-btn + .ai-btn { border-left: 1px solid #1a2229; }
+  .ai-btn::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--primary); opacity: 0; transition: opacity 220ms; }
+  .ai-btn.active { color: var(--secondary); background: linear-gradient(rgba(var(--rgb),.07), rgba(var(--rgb),.012)); }
+  .ai-btn.active::before { opacity: 1; }
+  .ai-btn:hover { background-color: rgba(255,255,255,.035); color: #e4e9eb; }
+  .ai-btn:active { background-color: rgba(255,255,255,.07); }
+  .ai-index { font-size: 7px; opacity: .55; margin-right: 7px; }
+  .ai-name { font-size: 11px; letter-spacing: .08em; }
+  .ai-description { display: block; margin: 7px 0 0 21px; color: #7e8a93; font-size: 7px; letter-spacing: .02em; }
+  .state-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 15px; }
+  .state-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hud-btn { background: transparent; border: 1px solid transparent; color: #8d999f; padding: 7px 9px; cursor: pointer; font-size: 8px; letter-spacing: .03em; transition: border-color 200ms, color 200ms, background 200ms; }
+  .hud-btn.active { color: var(--secondary); border-color: var(--dim); background: rgba(var(--rgb),.045); }
+  .hud-btn:hover { color: #e2e7e9; background: rgba(255,255,255,.04); }
+  .hud-btn:active { transform: translateY(1px); }
+  .key { font-size: 7px; color: #63717b; margin-right: 7px; }
+  #btn-mic { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  #btn-mic svg { width: 12px; height: 12px; }
+  #btn-mic[disabled] { opacity: .5; cursor: progress; }
+  .utility-row { position: absolute; right: 0; bottom: 0; display: flex; gap: 12px; }
+  .utility-btn { padding: 4px 0; border: 0; background: transparent; color: #7e8b94; font-size: 8px; cursor: pointer; }
+  .utility-btn:hover { color: #d5dee3; }
+  .bottom-note { position: absolute; left: 0; bottom: 3px; font-size: 7px; color: #687680; letter-spacing: .13em; }
+  .edge-label { position: absolute; left: 35px; top: 99px; z-index: 2; color: #5f6e79; letter-spacing: .13em; font-size: 7px; }
+  #mic-error { color: #edaa84; font-size: 9px; line-height: 1.6; margin: 10px 0 0; text-align: center; }
+  .minimal .ai-row, .minimal .state-controls, .minimal .bottom-note { display: none; }
+  .minimal .status-line { margin-bottom: 0; }
+  .clean .hud-header, .clean .hud-panel, .clean .hud-footer, .clean .edge-label, .clean .orb-caption, .clean .hud-wrapper::after { display: none; }
+  .transparent { background: transparent; }
+  .transparent .hud-wrapper { background: transparent; }
+  .transparent .hud-wrapper::before { display: none; }
+  .cinema .hud-header, .cinema .hud-panel, .cinema .edge-label, .cinema .orb-caption, .cinema .ai-row, .cinema .state-controls, .cinema .bottom-note, .cinema .hud-wrapper::after { display: none; }
+  .cinema .status-line { margin-bottom: 0; }
+  @media (min-width: 1140px) { #controls-wrap { margin-bottom: 0; } }
+  @media (max-width: 1139px) { .bottom-note { display: none; } .utility-row { position: static; justify-content: center; margin-top: 12px; } }
+  @media (max-width: 900px) { .hud-panel { width: 132px; } .hud-panel.left { left: 24px; } .hud-panel.right { right: 24px; } .profile-title { font-size: 19px; } .profile-sub { font-size: 8px; } .hud-header { left: 25px; right: 25px; } .hud-footer { left: 25px; right: 25px; } .orb-caption { display: none; } }
+  @media (max-width: 700px) { .hud-panel { display: none; } .edge-label { left: 25px; } .ai-description { display: none; } .ai-btn { text-align: center; padding: 14px 3px; } .ai-name { font-size: 9px; } .ai-index { display: block; margin: 0 0 6px; } .status-line { margin-bottom: 18px; } .state-controls { gap: 7px; flex-wrap: wrap; justify-content: center; } .state-row { justify-content: center; gap: 2px; } .hud-btn { padding: 8px 6px; } .brand-name { font-size: 16px; } .header-note { font-size: 7px; } }
+  @media (max-width: 400px) { .hud-header { left: 17px; right: 17px; } .hud-footer { left: 15px; right: 15px; } .header-note .archive { display: none; } .key { margin-right: 4px; } }
+  @media (max-height: 600px) and (min-width: 701px) { .hud-header { top: 16px; } .hud-footer { bottom: 13px; } .ai-btn { padding-top: 10px; padding-bottom: 9px; } .ai-description { display: none; } .status-line { margin-bottom: 14px; } .state-controls { margin-top: 8px; } .edge-label, .orb-caption { display: none; } }
+  @media (max-height: 470px) { .hud-header { top: 12px; } .hud-header .brand-sub, .hud-header .header-note { display: none; } .hud-panel, .edge-label, .orb-caption { display: none; } .hud-footer { bottom: 9px; } .status-line { margin-bottom: 8px; } .ai-btn { padding: 7px; } .ai-index, .ai-description, .utility-row { display: none; } .state-controls { margin-top: 5px; } .hud-btn { padding: 5px 7px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+  /* Consola táctil: la reserva central incluye toda la expansión de voz. */
+  html, body { overscroll-behavior: none; }
+  button { touch-action: manipulation; }
+  .hud-wrapper { min-height: 0; height: 100dvh; }
+  .hud-header { top: max(20px, env(safe-area-inset-top)); left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); }
+  .brand-sub { font-size: 9px; letter-spacing: .15em; }
+  .header-note { font-size: 10px; letter-spacing: .06em; }
+  .archive { margin-bottom: 3px; }
+  #connection-label { color: var(--secondary); }
+  [data-connection='disconnected'] .online-dot { background: #7a8890; box-shadow: none; }
+  [data-connection='error'] .online-dot { background: #ef8e73; }
+  .edge-label, .orb-caption { display: none; }
+  .hud-wrapper::after { inset: 95px 24px 300px; opacity: .14; }
+  .hud-panel { top: 39%; width: 185px; }
+  .hud-panel.left { left: 30px; }
+  .hud-panel.right { right: 30px; }
+  .panel-title { font-size: 10px; letter-spacing: .06em; line-height: 1.6; }
+  .profile-sub { font-size: 11px; line-height: 1.7; }
+  .metric { font-size: 10px; padding: 10px 0; }
+  .micro-caption, .signal-scale { font-size: 9px; letter-spacing: .06em; }
+  .channel-name { font-size: 12px; line-height: 1.6; }
+  .wave-bars { height: 65px; }
+  .hud-footer { bottom: max(14px, env(safe-area-inset-bottom)); left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); }
+  #controls-wrap { max-width: 940px; }
+  .session-strip { max-width: 660px; margin: 0 auto 16px; text-align: center; }
+  .session-meta { display: flex; justify-content: center; gap: 18px; color: #8b9ba7; font-size: 9px; letter-spacing: .14em; margin-bottom: 9px; }
+  #state-duration { font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+  #session-text { font-family: 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.4; color: #b8c4ca; margin: 0; min-height: 21px; max-height: 42px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: pretty; }
+  #session-text.transcript { color: #e0e7e9; }
+  .status-line { margin-bottom: 12px; }
+  #status-badge { font-size: 12px; letter-spacing: .16em; }
+  .status-light { width: 5px; height: 5px; }
+  .ai-btn { min-height: 56px; padding: 12px 16px; }
+  .ai-name { font-size: 12px; }
+  .ai-description { font-size: 9px; }
+  .ai-index { font-size: 9px; }
+  .state-controls { margin-top: 8px; gap: 8px; }
+  .state-row { gap: 4px; }
+  .hud-btn { min-height: 44px; padding: 10px 14px; font-size: 11px; }
+  .key { display: none; }
+  .utility-row { position: static; justify-content: center; margin: 5px auto 0; gap: 6px; flex-wrap: wrap; }
+  .utility-btn { min-height: 44px; padding: 8px 12px; font-size: 10px; color: #94a4af; }
+  .utility-btn[aria-pressed='true'] { color: var(--secondary); }
+  .bottom-note { display: none; }
+  #btn-exit { display: none; position: fixed; z-index: 10; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); min-height: 48px; padding: 12px 22px; border: 1px solid #63747e; border-radius: 4px; background: #111a20; color: #e2e9ec; font: 12px Consolas, monospace; cursor: pointer; }
+  .show-exit #btn-exit { display: block; }
+  body.fan { background: #000 !important; }
+  .fan .hud-wrapper { background: #000; }
+  .fan .hud-wrapper::before, .fan .hud-wrapper::after,
+  .fan .hud-header, .fan .hud-panel, .fan .hud-footer { display: none; }
+  .cinema .hud-footer, .clean .hud-footer { display: none; }
+  .minimal .session-strip { display: none; }
+  #mic-error { font-size: 11px; }
+  @media (max-width: 1100px) { .hud-panel { display: none; } }
+  @media (max-width: 700px) {
+    .hud-header { left: 18px; right: 18px; top: max(15px, env(safe-area-inset-top)); }
+    .header-note { font-size: 8px; } .brand-sub { font-size: 7px; max-width: 170px; }
+    .archive { max-width: 130px; } #profile-index { display: none; }
+    .hud-footer { left: 12px; right: 12px; bottom: max(8px, env(safe-area-inset-bottom)); }
+    .ai-btn { padding: 9px 3px; min-height: 44px; } .ai-name { font-size: 10px; } .ai-index { display: none; }
+    .state-controls { justify-content: center; flex-wrap: wrap; } .hud-btn { font-size: 10px; padding: 9px 8px; }
+    .state-row { gap: 0; } .utility-row { gap: 0; } .utility-btn { font-size: 9px; padding: 7px 9px; }
+    .session-strip { margin-bottom: 12px; } .session-meta { font-size: 8px; } #session-text { font-size: 13px; }
+    #status-badge { font-size: 10px; }
+  }
+  @media (max-height: 650px) {
+    .session-strip { display: none; } .hud-header { top: 10px; }
+    .ai-description, .brand-sub { display: none; } .ai-btn { min-height: 44px; padding: 10px; }
+    .status-line { margin-bottom: 8px; } .utility-row { margin-top: 0; }
+    .hud-footer { bottom: 5px; } .hud-panel { display: none; }
+    .state-controls { margin-top: 4px; flex-wrap: nowrap; }
+    .utility-btn { padding: 7px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wave-bar { transition: none; } }
+
+</style>
+</head>
+<body>
+<main class="hud-wrapper" aria-label="Consola de inteligencias artificiales de Stark">
+  <header class="hud-header">
+    <div class="wordmark">
+      <svg class="stark-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M3 27 18 2h7L10 27Zm9 7L28 8h-7L5 34Z" fill="currentColor"/></svg>
+      <div><div class="brand-name">STARK</div><div class="brand-sub">INDUSTRIES · INTELLIGENCE SYSTEMS</div></div>
+    </div>
+    <div class="header-note"><div class="archive"><span id="connection-label">VISTA PREVIA</span> / <strong id="profile-index">01—04</strong></div><div><span class="online-dot"></span><strong id="clock">00:00:00</strong> <span aria-hidden="true"> / </span><span id="date-str">SISTEMA EN LÍNEA</span></div></div>
+  </header>
+  <div class="edge-label">SI / INTERFAZ HOLOGRÁFICA <span aria-hidden="true">────────────────</span></div>
+
+  <aside class="hud-panel left" aria-label="Perfil de la inteligencia artificial">
+    <h2 class="panel-title">IDENTIDAD DEL SISTEMA</h2>
+    <h1 id="ui-title" class="profile-title">J.A.R.V.I.S.</h1>
+    <p id="ui-sub" class="profile-sub">Just A Rather Very Intelligent System</p>
+    <dl>
+      <div class="metric"><dt>ARQUITECTURA</dt><dd id="val-engine">MATRIZ DORADA</dd></div>
+      <div class="metric"><dt>PROTOCOLO</dt><dd id="val-proto" class="accent">EN ESPERA</dd></div>
+      <div class="metric"><dt>EXPANSIÓN</dt><dd id="val-rpm">100 %</dd></div>
+      <div class="metric"><dt>ESTRUCTURA</dt><dd id="val-nodes">CINTAS DE DATOS</dd></div>
+    </dl>
+    <p id="profile-source" class="micro-caption">AVENGERS / AGE OF ULTRON</p>
+  </aside>
+
+  <canvas id="holo-canvas" role="img" aria-label="Matriz holográfica animada de J.A.R.V.I.S."></canvas>
+  <div class="orb-caption" aria-hidden="true"><span><b id="matrix-code">JARVIS</b> / <span id="matrix-kind">MATRIZ DE CONSCIENCIA</span></span></div>
+
+  <aside class="hud-panel right" aria-label="Actividad de voz">
+    <h2 class="panel-title">CANAL DE COMUNICACIÓN</h2>
+    <p id="channel-name" class="channel-name">CANAL EN ESPERA</p>
+    <p id="val-audio" class="micro-caption">ENVOLVENTE SIMULADA</p>
+    <div id="wave-bars" class="wave-bars" aria-hidden="true"></div>
+    <div class="signal-scale"><span id="val-gain">5 %</span><span id="signal-unit">NIVEL DE ACTIVIDAD</span></div>
+    <p id="signal-description" class="micro-caption">ESCUCHA PASIVA<br>ENLACE DISPONIBLE</p>
+  </aside>
+
+  <footer class="hud-footer" id="hud-footer">
+    <div class="status-line"><span class="status-light" aria-hidden="true"></span><div id="status-badge" role="status" aria-live="polite">J.A.R.V.I.S. / EN LÍNEA</div></div>
+    <div class="session-strip"><div class="session-meta"><span id="session-source">MOVIMIENTO SIMULADO</span><span id="state-duration">0.0 s</span></div><p id="session-text">A la espera de una nueva interacción.</p></div>
+    <div id="controls-wrap">
+      <nav class="ai-row" aria-label="Inteligencia artificial">
+        <button class="ai-btn active" data-ai="jarvis" id="ai-jarvis" aria-pressed="true"><span class="ai-index">01</span><span class="ai-name">J.A.R.V.I.S.</span><span class="ai-description">Matriz holográfica</span></button>
+        <button class="ai-btn" data-ai="friday" id="ai-friday" aria-pressed="false"><span class="ai-index">02</span><span class="ai-name">F.R.I.D.A.Y.</span><span class="ai-description">Interfaz de armadura</span></button>
+        <button class="ai-btn" data-ai="edith" id="ai-edith" aria-pressed="false"><span class="ai-index">03</span><span class="ai-name">E.D.I.T.H.</span><span class="ai-description">Visión aumentada</span></button>
+        <button class="ai-btn" data-ai="vision" id="ai-vision" aria-pressed="false"><span class="ai-index">04</span><span class="ai-name">VISIÓN</span><span class="ai-description">Consciencia sintética</span></button>
+      </nav>
+      <div class="state-controls">
+        <div class="state-row" role="group" aria-label="Estado de la inteligencia artificial">
+          <button class="hud-btn active" data-state="idle" id="st-idle" aria-pressed="true" title="Tecla 1"><span class="key" aria-hidden="true">1</span>En espera</button>
+          <button class="hud-btn" data-state="listening" id="st-listening" aria-pressed="false" title="Tecla 2"><span class="key" aria-hidden="true">2</span>Escuchando</button>
+          <button class="hud-btn" data-state="processing" id="st-processing" aria-pressed="false" title="Tecla 3"><span class="key" aria-hidden="true">3</span>Pensando</button>
+          <button class="hud-btn" data-state="responding" id="st-responding" aria-pressed="false" title="Tecla 4"><span class="key" aria-hidden="true">4</span>Respondiendo</button>
+        </div>
+        <button class="hud-btn" id="btn-mic" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2M5 14.5h6"/></svg><span id="mic-label">Activar micrófono</span></button>
+      </div>
+      <p id="mic-error" role="alert" hidden></p>
+    </div>
+    <span class="bottom-note">STARK INDUSTRIES / SISTEMAS DE IA</span>
+    <div class="utility-row"><button class="utility-btn" id="btn-demo" aria-pressed="false">Demostración</button><button class="utility-btn" id="btn-display" aria-pressed="false">Salida LED</button><button class="utility-btn" id="btn-awake" aria-pressed="false">Mantener encendida</button><button class="utility-btn" id="btn-cinema" aria-pressed="false" title="Modo cine · tecla H">Modo cine <span class="key">H</span></button><button class="utility-btn" id="btn-fullscreen" aria-pressed="false" title="Pantalla completa · tecla F">Pantalla completa <span class="key">F</span></button></div>
+  </footer>
+</main>
+<button id="btn-exit" aria-label="Volver a la interfaz de tablet">Volver a la interfaz</button>
+<script>
+// Canvas 2D, sin dependencias. Se incluye en cada HTML para conservar su autonomía.
+class StarkHologram {
+  constructor(canvas, { ai = 'jarvis', state = 'idle', standalone = false, onFrame = () => {} } = {}) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: true });
+    this.light = document.createElement('canvas');
+    this.g = this.light.getContext('2d');
+    this.ai = ai;
+    this.state = state;
+    this.standalone = standalone;
+    this.onFrame = onFrame;
+    this.elapsed = 0;
+    this.rotation = 0;
+    this.level = 0;
+    this.externalLevel = null;
+    this.signalReader = null;
+    this.weights = { idle: 1, listening: 0, processing: 0, responding: 0 };
+    this.expansion = 1;
+    this.bands = new Array(24).fill(0);
+    this.displayMode = 'tablet';
+    this.speed = .11;
+    this.activity = .12;
+    this.opacity = 1;
+    this.last = null;
+    this.lastUI = 0;
+    this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.palette = StarkHologram.palettes[ai];
+    this.makeGeometry();
+    this.resize = this.resize.bind(this);
+    this.tick = this.tick.bind(this);
+    this.observer = new ResizeObserver(this.resize);
+    this.observer.observe(canvas);
+    this.onVisibility = () => { this.last = null; };
+    document.addEventListener('visibilitychange', this.onVisibility);
+    this.resize();
+    this.frame = requestAnimationFrame(this.tick);
+  }
+
+  static palettes = {
+    jarvis: { main: [255, 166, 48], hot: [255, 226, 158], deep: [174, 75, 20], signal: [255, 211, 124] },
+    friday: { main: [242, 134, 89], hot: [255, 222, 191], deep: [161, 62, 44], signal: [255, 193, 141] },
+    edith: { main: [145, 165, 244], hot: [219, 231, 255], deep: [66, 85, 151], signal: [235, 123, 140] },
+    vision: { main: [91, 182, 216], hot: [255, 205, 91], deep: [176, 68, 106], signal: [176, 228, 246] }
+  };
+
+  // La rotación y la envolvente de voz tienen relojes independientes.
+  static states = {
+    idle:       { speed: .095, activity: .10 },
+    listening:  { speed: .115, activity: .24 },
+    processing: { speed: .225, activity: .66 },
+    responding: { speed: .105, activity: .34 }
+  };
+
+  makeGeometry() {
+    let seed = 7193;
+    const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    const tau = Math.PI * 2;
+    const rotate = (p, ax, ay, az) => {
+      const y = p[1] * Math.cos(ax) - p[2] * Math.sin(ax);
+      const z = p[1] * Math.sin(ax) + p[2] * Math.cos(ax);
+      const x = p[0] * Math.cos(ay) + z * Math.sin(ay);
+      const zz = -p[0] * Math.sin(ay) + z * Math.cos(ay);
+      return [x * Math.cos(az) - y * Math.sin(az), x * Math.sin(az) + y * Math.cos(az), zz];
+    };
+    this.tracks = [];
+    this.nodes = [];
+    const add = (points, kind, strength, weight, layer) => {
+      this.tracks.push({ points, kind, strength, weight, layer });
+    };
+    const circle = (radius, start, span, ax, ay, az = 0, count = 30) => {
+      const points = [];
+      for (let j = 0; j <= count; j++) {
+        const a = start + span * j / count;
+        points.push(rotate([Math.cos(a) * radius, Math.sin(a) * radius, 0], ax, ay, az));
+      }
+      return points;
+    };
+    // Cada placa comparte transformación con sus pistas, contactos y paquetes.
+    this.jarvisLayers = [];
+    for (let i = 0; i < 14; i++) {
+      const layer = { phase: i * .83, speed: (i % 2 ? -1 : 1) * (.10 + i % 3 * .035), band: i % 24 };
+      this.jarvisLayers.push(layer);
+      const radius = .48 + i / 13 * .47;
+      const width = .045 + random() * .05;
+      const ax = i * .67 + .35, ay = Math.sin(i * 1.7) * 1.2;
+      const start = i * 1.73, span = 3.5 + random() * 1.7;
+      const point = (r, a) => rotate([Math.cos(a) * r, Math.sin(a) * r, 0], ax, ay, 0);
+      add(circle(radius, start, span, ax, ay, 0, 72), 'shell', .4, .8, layer);
+      add(circle(radius - width, start, span, ax, ay, 0, 72), 'ribbon', .72, 1.25, layer);
+      // Desvíos ortogonales y tramos paralelos dan grosor a las cintas de datos.
+      const count = 24 + i;
+      for (let j = 0; j < count; j++) {
+        const a = start + j / count * span, step = span / count;
+        const lane = radius - width * (.25 + (j % 3) * .23);
+        const bend = lane + width * (.12 + random() * .24);
+        const points = [point(lane, a), point(lane, a + step * .34), point(bend, a + step * .34),
+          point(bend, a + step * .78), point(lane, a + step * .78)];
+        add(points, 'circuit', .48 + random() * .26, j % 5 ? .65 : 1.15, layer);
+        add(circle(lane - .012, a, step * .52, ax, ay, 0, 4), 'fragment', .28, .6, layer);
+        if (j % 3 === 0) {
+          add([point(radius - width, a), point(radius - width * .72, a)], 'data', .8, 1.5, layer);
+          this.nodes.push({ point: points[2], phase: j * .7, size: j % 6 ? .8 : 1.3, layer });
+        }
+        if (i > 9 && j % 6 === 0) {
+          add([point(radius, a), point(radius + .025, a)], 'contact', .45, .7, layer);
+        }
+      }
+      // Los paquetes luminosos recorren pistas completas dentro de cada placa.
+      add(circle(radius - width * .5, start + .2, span - .4, ax, ay, 0, 72), 'bus', .17, .65, layer);
+    }
+    // Sustrato esférico de circuitos secundarios, unido a las mismas capas.
+    // Mantiene el volumen sin competir con las cintas principales.
+    for (let i = 0; i < 360; i++) {
+      const layer = this.jarvisLayers[i % this.jarvisLayers.length];
+      const radius = .52 + Math.sqrt(random()) * .46;
+      let a = random() * tau, b = Math.acos(2 * random() - 1);
+      const points = [], direction = i % 2 ? -1 : 1;
+      for (let step = 0; step < 5; step++) {
+        for (let k = 0; k < 4; k++) {
+          if (step % 2) b += .014 * direction; else a += .017;
+          points.push([radius * Math.sin(b) * Math.cos(a), radius * Math.cos(b), radius * Math.sin(b) * Math.sin(a)]);
+        }
+      }
+      add(points, 'circuit', .25 + random() * .25, .55 + random() * .35, layer);
+      if (i % 6 === 0) this.nodes.push({ point: points[points.length - 1], phase: i * .41, size: .75, layer });
+    }
+    const coreLayer = { phase: .6, speed: -.22, band: 0 };
+    this.jarvisLayers.push(coreLayer);
+    for (let i = 0; i < 3; i++) {
+      add(circle(.11 + i * .045, i * 1.2, 4.3, .55 + i * .6, i * .8, 0, 48), 'core', .85, 1.15, coreLayer);
+    }
+    this.branches = [];
+    // Axones de Visión: rutas permanentes para la transmisión de información.
+    for (let i = 0; i < 105; i++) {
+      const a = random() * tau, b = Math.acos(2 * random() - 1);
+      const length = .63 + random() * .36;
+      const points = [];
+      for (let j = 0; j <= 24; j++) {
+        const u = j / 24, r = .15 + u * length;
+        const th = a + Math.sin(u * 8 + i) * .12 + Math.sin(u * 19 + i * .9) * .035;
+        const ph = b + Math.sin(u * 10 + i * .8) * .13;
+        points.push([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)]);
+      }
+      this.branches.push({ points, phase: random() * tau, weight: .4 + random() * .8 });
+      if (i % 2 === 0) {
+        const root = points[12];
+        const fork = [];
+        for (let j = 0; j < 14; j++) {
+          const u = j / 13;
+          fork.push([root[0] + Math.cos(a + .4) * u * .35, root[1] + Math.sin(a + .4) * u * .35, root[2] + Math.sin(b) * u * .22]);
+        }
+        this.branches.push({ points: fork, phase: random() * tau, weight: .4 });
+      }
+    }
+    this.fibers = [];
+    // F.R.I.D.A.Y.: haces de fibras trenzadas sobre una envoltura compacta.
+    for (let i = 0; i < 144; i++) {
+      const points = [];
+      const azimuth = i / 144 * tau;
+      const radius = .79 + random() * .10;
+      for (let j = 0; j <= 64; j++) {
+        const b = .09 + j / 64 * (Math.PI - .18);
+        const a = azimuth + b * 1.1 + Math.sin(b * 3 + i * .13) * .12;
+        const r = radius + Math.sin(b * 18 + i * .4) * .014;
+        points.push(rotate([r * Math.sin(b) * Math.cos(a), r * Math.cos(b) * .93, r * Math.sin(b) * Math.sin(a)], .32, -.3, -.3));
+      }
+      this.fibers.push({ points, phase: random() * tau, weight: i % 9 === 0 ? 1.1 : .5 });
+    }
+    this.mesh = [];
+    const ga = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < 160; i++) {
+      const y = 1 - i / 159 * 2, r = Math.sqrt(1 - y * y);
+      this.mesh.push([Math.cos(ga * i) * r, y, Math.sin(ga * i) * r]);
+    }
+    this.edges = [];
+    for (let i = 0; i < this.mesh.length; i++) {
+      for (let j = i + 1; j < this.mesh.length; j++) {
+        if (Math.hypot(...this.mesh[i].map((v, k) => v - this.mesh[j][k])) < .32) this.edges.push([i, j]);
+      }
+    }
+    // La cartografía óptica es estable; solo cambian su enfoque y su lectura.
+    this.opticalGrid = [];
+    for (let j = -5; j <= 5; j++) {
+      const lat = j / 6 * Math.PI / 2, points = [];
+      for (let i = 0; i <= 64; i++) {
+        const a = i / 64 * tau;
+        points.push([Math.cos(lat) * Math.cos(a), Math.sin(lat), Math.cos(lat) * Math.sin(a)]);
+      }
+      this.opticalGrid.push(points);
+    }
+    for (let j = 0; j < 10; j++) {
+      const points = [], a = j / 10 * Math.PI;
+      for (let i = 0; i <= 64; i++) {
+        const b = i / 64 * tau;
+        points.push([Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]);
+      }
+      this.opticalGrid.push(points);
+    }
+    this.scanContours = [];
+    for (let row = -4; row <= 4; row++) {
+      const points = [];
+      for (let i = 0; i <= 40; i++) {
+        const x = (i / 40 * 2 - 1) * .62, z = row * .12;
+        points.push([x, .18 - Math.exp(-(x * x + z * z) * 9) * .21 + Math.sin(x * 8 + row) * .018, z]);
+      }
+      this.scanContours.push(points);
+    }
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    this.width = Math.max(1, rect.width);
+    this.height = Math.max(1, rect.height);
+    this.dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3000000 / (this.width * this.height)));
+    this.canvas.width = Math.round(this.width * this.dpr);
+    this.canvas.height = Math.round(this.height * this.dpr);
+    this.light.width = this.canvas.width;
+    this.light.height = this.canvas.height;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.cx = this.width / 2;
+    const exhibition = this.displayMode === 'fan' || document.body.classList.contains('cinema') || document.body.classList.contains('clean');
+    const top = exhibition ? 0 : (document.querySelector('.hud-header')?.getBoundingClientRect().bottom || 60) + 18;
+    const bottom = exhibition ? this.height : (document.querySelector('.hud-footer')?.getBoundingClientRect().top || this.height - 220) - 12;
+    this.cy = (top + Math.max(top + 40, bottom)) / 2;
+    const available = Math.max(40, bottom - top);
+    const horizontal = !exhibition && this.width > 1100 ? this.width - 480 : this.width - 24;
+    // Reserva para la expansión de voz, las antenas y la difusión luminosa.
+    this.radius = Math.max(12, Math.min(horizontal, available) / 3.45);
+  }
+
+  setAI(key) {
+    if (!Object.hasOwn(StarkHologram.palettes, key) || key === this.ai) return;
+    this.ai = key;
+    this.opacity = .05;
+  }
+
+  setState(key) {
+    if (Object.hasOwn(StarkHologram.states, key)) this.state = key;
+  }
+
+  setAudioLevel(level) {
+    this.externalLevel = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : null;
+  }
+
+  project(point, scale = 1, offset = 0, orbit = 0) {
+    if (orbit) {
+      const c = Math.cos(orbit), s = Math.sin(orbit);
+      point = [point[0] * c - point[2] * s, point[1], point[0] * s + point[2] * c];
+    }
+    const radial = Math.hypot(...point);
+    const opening = 1 + (this.expansion - 1) * (.28 + Math.min(1, radial) * .72);
+    const drift = this.reducedMotion.matches ? 0 : this.weights.responding * this.level * Math.sin(radial * 8 + this.elapsed * 1.7) * .035;
+    scale *= opening + drift;
+    const [sx, cx, sy, cy, sz, cz] = this.basis;
+    const y = point[1] * cx - point[2] * sx;
+    const z = point[1] * sx + point[2] * cx;
+    const x = point[0] * cy + z * sy;
+    const zz = -point[0] * sy + z * cy;
+    const xx = x * cz - y * sz;
+    const yy = x * sz + y * cz;
+    const perspective = 4.8 / (4.8 + zz * scale);
+    const radius = this.radius * scale;
+    return { x: this.cx + xx * radius * perspective, y: this.cy + yy * radius * perspective + offset, z: zz, s: perspective };
+  }
+
+  color(kind = 'main', alpha = 1) {
+    return `rgba(${this.palette[kind].map(v => Math.round(v)).join(',')},${Math.max(0, Math.min(1, alpha))})`;
+  }
+
+  path(points, { kind = 'main', alpha = .5, weight = .7, scale = 1, packet = false, packetKind = 'hot', packetStrength = 1, phase = 0, deform = 0, orbit = 0 } = {}) {
+    const g = this.g;
+    const projected = points.map((point, i) => {
+      if (!deform) return this.project(point, scale, 0, orbit);
+      const wave = 1 + Math.sin(i * .6 + this.elapsed * .8 + phase) * deform;
+      return this.project(point.map(v => v * wave), scale, 0, orbit);
+    });
+    const depth = projected.reduce((sum, p) => sum + p.z, 0) / projected.length;
+    const front = Math.max(.16, Math.min(1, .61 - depth * .43));
+    g.beginPath();
+    for (let i = 0; i < projected.length; i++) {
+      const p = projected[i];
+      if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y);
+    }
+    g.strokeStyle = this.color(kind, alpha * front);
+    g.lineWidth = weight * Math.min(1.3, Math.max(.62, this.radius / 230));
+    g.stroke();
+    if (packet && projected.length > 6) {
+      const direction = this.weights.listening > .5 ? -1 : 1;
+      const u = ((this.elapsed * (.07 + this.activity * .22) * direction + phase) % 1 + 1) % 1;
+      const start = Math.floor(u * (projected.length - 4));
+      g.beginPath();
+      for (let i = start; i < Math.min(start + 4, projected.length); i++) {
+        const p = projected[i];
+        if (i === start) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y);
+      }
+      g.strokeStyle = this.color(packetKind, (.5 + this.level * .4) * front * packetStrength);
+      g.lineWidth = weight * 1.5;
+      g.stroke();
+    }
+  }
+
+  halo(scale = 1, strength = 1) {
+    const g = this.g, r = this.radius * scale;
+    const gradient = g.createRadialGradient(this.cx, this.cy, 0, this.cx, this.cy, r * 1.25);
+    gradient.addColorStop(0, this.color('hot', .12 * strength + this.level * .08));
+    gradient.addColorStop(.16, this.color('main', .09 * strength));
+    gradient.addColorStop(.65, this.color('deep', .032 * strength));
+    gradient.addColorStop(1, this.color('deep', 0));
+    g.fillStyle = gradient;
+    g.fillRect(this.cx - r * 1.3, this.cy - r * 1.3, r * 2.6, r * 2.6);
+  }
+
+  renderJarvis() {
+    this.halo(1, .6);
+    const voice = this.level, t = this.elapsed;
+    const { listening, processing, responding } = this.weights;
+    for (const layer of this.jarvisLayers) {
+      const sector = .5 + .5 * Math.sin(t * .8 + layer.phase);
+      layer.energy = Math.max(this.bands[layer.band], voice * (.3 + sector * .7));
+      layer.scale = 1 + (this.reducedMotion.matches ? 0 : responding * layer.energy * .025);
+      layer.orbit = this.rotation * layer.speed;
+      layer.light = .72 + sector * .12 + layer.energy * .48 + processing * sector * .26;
+    }
+    // Circuitos, contactos y nodos conservan su posición relativa en cada placa.
+    for (const track of this.tracks) {
+      const core = track.kind === 'core', layer = track.layer;
+      this.path(track.points, {
+        kind: core || track.kind === 'data' ? 'hot' : 'main',
+        alpha: track.strength * layer.light,
+        weight: track.weight,
+        scale: layer.scale,
+        packet: track.kind === 'bus' || track.kind === 'ribbon',
+        packetStrength: .38 + listening * .35 + processing * .65 + responding * layer.energy,
+        phase: layer.phase,
+        orbit: layer.orbit
+      });
+    }
+    const g = this.g;
+    for (const node of this.nodes) {
+      const p = this.project(node.point, node.layer.scale, 0, node.layer.orbit);
+      const alpha = (.35 + .12 * Math.sin(t * .9 + node.phase) + node.layer.energy * .3) * (.7 - p.z * .3);
+      g.fillStyle = this.color('hot', alpha);
+      const size = node.size * Math.max(.55, this.radius / 230);
+      g.fillRect(p.x, p.y, size, size);
+    }
+    this.drawCore(.05, .5 + voice * .25);
+  }
+
+  drawCore(size = .10, alpha = .6, kind = 'main') {
+    const g = this.g, r = Math.max(2, this.radius * size);
+    const gradient = g.createRadialGradient(this.cx, this.cy, 0, this.cx, this.cy, r * 3);
+    gradient.addColorStop(0, this.color('hot', alpha));
+    gradient.addColorStop(.2, this.color(kind, alpha * .45));
+    gradient.addColorStop(1, this.color(kind, 0));
+    g.fillStyle = gradient;
+    g.fillRect(this.cx - r * 3, this.cy - r * 3, r * 6, r * 6);
+  }
+
+  renderFriday() {
+    this.halo(.95, .65);
+    const { listening, processing, responding } = this.weights;
+    for (let i = 0; i < this.fibers.length; i++) {
+      const fiber = this.fibers[i];
+      const sector = Math.pow(.5 + .5 * Math.cos(i / this.fibers.length * Math.PI * 2 - this.elapsed * .85), 8);
+      const energy = Math.max(this.bands[Math.floor(i / 6)], this.level * .6);
+      this.path(fiber.points, {
+        kind: i % 18 === 0 ? 'hot' : 'main', alpha: .23 + sector * (.16 + listening * .25 + processing * .45) + energy * responding * .2,
+        weight: fiber.weight, packet: i % 12 === 0, phase: fiber.phase, packetStrength: .5 + sector * .5
+      });
+    }
+    // El núcleo reúne las fibras en una matriz densa, separada de la envoltura.
+    for (let i = 0; i < this.branches.length; i += 2) {
+      const branch = this.branches[i];
+      this.path(branch.points, { scale: .35, alpha: .24 + this.level * .16, weight: .65, packet: i % 8 === 0, phase: branch.phase, packetStrength: .5 });
+    }
+    // Bandas de lectura interrumpidas y graduaciones de la interfaz táctica.
+    const g = this.g, r = this.radius * (1 + (this.expansion - 1) * .75);
+    for (let j = 0; j < 9; j++) {
+      const radius = r * (.56 + j * .046);
+      const start = j * .82 + this.rotation * (j % 2 ? .22 : -.22);
+      g.beginPath();
+      g.arc(this.cx, this.cy, radius, start, start + .32 + (j % 3) * .22);
+      g.strokeStyle = this.color(j % 3 ? 'main' : 'hot', .45 + processing * .25);
+      g.lineWidth = j % 3 === 0 ? 2 : .7;
+      g.stroke();
+      g.beginPath();
+      for (let k = 0; k < 16; k++) {
+        const a = start + k * .022, outer = radius + r * (k % 4 ? .012 : .026);
+        g.moveTo(this.cx + Math.cos(a) * radius, this.cy + Math.sin(a) * radius);
+        g.lineTo(this.cx + Math.cos(a) * outer, this.cy + Math.sin(a) * outer);
+      }
+      g.strokeStyle = this.color('main', .45);
+      g.lineWidth = .65;
+      g.stroke();
+    }
+    this.drawCore(.055, .55 + this.level * .25);
+  }
+
+  renderEdith() {
+    const g = this.g, r = this.radius * (1 + (this.expansion - 1) * .65), tau = Math.PI * 2;
+    const { listening, processing, responding } = this.weights;
+    // Interfaz óptica de E.D.I.T.H.: retícula, cartografía y adquisiciones AR.
+    this.halo(1, .25);
+    for (const points of this.opticalGrid) {
+      this.path(points, { alpha: .18, weight: .55, scale: .73 });
+    }
+    for (let i = 0; i < this.scanContours.length; i++) {
+      this.path(this.scanContours[i], { alpha: .48, weight: .7, packet: processing > .1 && i % 3 === 0, phase: i * .13 });
+    }
+    for (let i = 0; i < 80; i++) {
+      const a = i / 80 * tau, major = i % 10 === 0;
+      g.beginPath();
+      g.moveTo(this.cx + Math.cos(a) * r * .95, this.cy + Math.sin(a) * r * .95);
+      g.lineTo(this.cx + Math.cos(a) * r * (major ? 1.005 : .97), this.cy + Math.sin(a) * r * (major ? 1.005 : .97));
+      g.strokeStyle = this.color('main', major ? .65 : .25);
+      g.lineWidth = .8;
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + .1;
+      g.beginPath();
+      g.arc(this.cx, this.cy, r * .88, a, a + .5);
+      g.strokeStyle = this.color('main', .5);
+      g.lineWidth = 1.2;
+      g.stroke();
+    }
+    // El marco angular del visor permanece estable mientras gira la cartografía.
+    const frame = [[-.59, -.33], [.48, -.33], [.59, -.22], [.59, .22], [.48, .33], [-.48, .33], [-.59, .22], [-.59, -.33]];
+    g.beginPath();
+    frame.forEach(([x, y], i) => i ? g.lineTo(this.cx + x * r, this.cy + y * r) : g.moveTo(this.cx + x * r, this.cy + y * r));
+    g.strokeStyle = this.color('main', .55 + listening * .2);
+    g.lineWidth = 1;
+    g.stroke();
+    const scanY = this.cy + Math.sin(this.elapsed * .65) * r * .27;
+    const scan = g.createLinearGradient(this.cx - r * .53, scanY, this.cx + r * .53, scanY);
+    scan.addColorStop(0, this.color('main', 0));
+    scan.addColorStop(.5, this.color('hot', .1 + listening * .25 + processing * .4));
+    scan.addColorStop(1, this.color('main', 0));
+    g.fillStyle = scan;
+    g.fillRect(this.cx - r * .53, scanY, r * 1.06, 1);
+    // La voz ilumina segmentos de telemetría bajo el visor.
+    for (let i = 0; i < 20; i++) {
+      const energy = Math.max(this.bands[i], this.level * (.4 + .6 * Math.sin(i / 19 * Math.PI)));
+      g.fillStyle = this.color('main', .18 + energy * responding * .7);
+      g.fillRect(this.cx + (i - 9.5) * r * .043, this.cy + r * .42, r * .025, Math.max(1, r * .012));
+    }
+    for (let i = 0; i < 6; i++) {
+      const focus = Math.pow(.5 + .5 * Math.cos(this.elapsed * .65 - i / 6 * tau), 14);
+      const lock = focus * (listening * .6 + processing + responding * .3);
+      const p = this.project(this.mesh[12 + i * 22], .73), s = Math.max(4, r * (.034 + lock * .018));
+      g.beginPath();
+      for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        g.moveTo(p.x + x * s, p.y + y * s * .45);
+        g.lineTo(p.x + x * s, p.y + y * s);
+        g.lineTo(p.x + x * s * .45, p.y + y * s);
+      }
+      g.strokeStyle = this.color(lock > .35 ? 'signal' : 'hot', .28 + lock * .7);
+      g.lineWidth = lock > .35 ? 1.4 : .8;
+      g.stroke();
+      if (r > 100) {
+        g.font = '8px Consolas, monospace';
+        g.fillStyle = this.color(lock > .35 ? 'signal' : 'main', .65);
+        g.fillText(`0${i + 1}`, p.x + s + 5, p.y + 3);
+      }
+    }
+    const gap = r * .025, arm = r * .075;
+    g.beginPath();
+    g.moveTo(this.cx - arm, this.cy); g.lineTo(this.cx - gap, this.cy);
+    g.moveTo(this.cx + gap, this.cy); g.lineTo(this.cx + arm, this.cy);
+    g.moveTo(this.cx, this.cy - arm); g.lineTo(this.cx, this.cy - gap);
+    g.moveTo(this.cx, this.cy + gap); g.lineTo(this.cx, this.cy + arm);
+    g.strokeStyle = this.color('hot', .6 + listening * .3);
+    g.stroke();
+  }
+
+  renderVision() {
+    const g = this.g, t = this.elapsed;
+    const { listening, processing, responding } = this.weights;
+    this.halo(.95, .5);
+    // Identidad híbrida intencional: sinapsis azules y membranas de Ultrón,
+    // con una gema cálida y un ritmo contenido propios de Visión.
+    for (let i = 0; i < this.branches.length; i++) {
+      const branch = this.branches[i];
+      const sector = .5 + .5 * Math.sin(t * .55 + branch.phase);
+      this.path(branch.points, {
+        scale: .78, alpha: .22 + sector * .14 + this.level * .12, weight: branch.weight * .8,
+        phase: branch.phase, deform: this.reducedMotion.matches ? 0 : .008 + processing * .006,
+        packet: i % 3 === 0, packetKind: 'signal', packetStrength: .25 + listening * .3 + processing * sector * .6 + responding * this.level * .4
+      });
+    }
+    for (let j = 0; j < 9; j++) {
+      const points = [];
+      for (let i = 0; i <= 80; i++) {
+        const a = i / 80 * Math.PI * 2;
+        const r = .78 + Math.sin(a * 3 + j * .9 + t * .21) * .055 + Math.sin(a * 7 - j) * .018;
+        points.push([Math.cos(a) * r, Math.sin(a) * r * Math.cos(j * .63), Math.sin(a) * r * Math.sin(j * .63)]);
+      }
+      this.path(points, { kind: j % 3 === 0 ? 'deep' : 'main', alpha: .34, weight: j % 3 === 0 ? 1.1 : .65 });
+    }
+    const skin = this.mesh.map((point, i) => {
+      const radius = .87 + Math.sin(point[1] * 5 + t * .21) * .025 + Math.sin(i * .7) * .012;
+      return point.map(v => v * radius);
+    });
+    for (const [a, b] of this.edges) {
+      const mid = (this.mesh[a][1] + this.mesh[b][1]) * .5;
+      this.path([skin[a], skin[b]], { kind: mid < .25 ? 'deep' : 'main', alpha: .18, weight: .65 });
+    }
+    for (let j = 0; j < skin.length; j += 4) {
+      const p = this.project(skin[j]);
+      g.fillStyle = this.color('signal', (.24 - p.z * .15) * (.8 + this.level * .3));
+      g.fillRect(p.x, p.y, 1.1, 1.1);
+    }
+    // Caras translúcidas: el dorado se reserva para la gema, no para las sinapsis.
+    const gem = [[0, -.27, 0], [.15, 0, 0], [0, 0, .13], [-.15, 0, 0], [0, 0, -.13], [0, .27, 0]];
+    const projected = gem.map(p => this.project(p, 1, 0, -this.rotation * .7));
+    const faces = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]];
+    faces.sort((a, b) => b.reduce((sum, i) => sum + projected[i].z, 0) - a.reduce((sum, i) => sum + projected[i].z, 0));
+    g.save();
+    g.globalCompositeOperation = 'source-over';
+    for (const face of faces) {
+      const depth = face.reduce((sum, i) => sum + projected[i].z, 0) / 3;
+      g.beginPath();
+      face.forEach((index, i) => { const p = projected[index]; if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
+      g.closePath();
+      g.fillStyle = 'rgba(20, 15, 8, .72)'; g.fill();
+      g.fillStyle = this.color('hot', .18 - depth * .45 + this.level * .1); g.fill();
+      g.strokeStyle = this.color('hot', .68 + this.level * .2); g.lineWidth = 1.1; g.stroke();
+    }
+    g.restore();
+    this.drawCore(.075, .68 + this.level * .2, 'hot');
+  }
+
+  renderStateField() {
+    const g = this.g, tau = Math.PI * 2, t = this.elapsed;
+    const { listening, processing, responding } = this.weights;
+    // JARVIS transmite por sus placas; EDITH enfoca dentro de su propio visor.
+    if (this.ai === 'jarvis' || this.ai === 'edith') return;
+    if (this.ai === 'friday') {
+      const r = this.radius * (1 + (this.expansion - 1) * .75);
+      for (let sector = 0; sector < 24; sector++) {
+        const a = sector / 24 * tau - Math.PI / 2;
+        const scan = Math.pow(.5 + .5 * Math.cos(a - t * 1.15), 12);
+        const energy = Math.max(this.bands[sector], this.level * (.4 + .6 * scan));
+        g.beginPath();
+        g.arc(this.cx, this.cy, r * .98, a, a + tau / 24 * .65);
+        g.strokeStyle = this.color(sector % 6 === 0 ? 'hot' : 'main', .14 + scan * (listening * .4 + processing * .7) + responding * energy * .65);
+        g.lineWidth = sector % 6 === 0 ? 2.4 : 1.1;
+        g.stroke();
+      }
+      return;
+    }
+    // Visión conserva una respiración orgánica con pulsos que atraviesan la red.
+    for (let layer = 0; layer < 3; layer++) {
+      const phase = (t * .16 + layer / 3) % 1;
+      const strength = Math.sin(phase * Math.PI) * (responding * this.level * .2 + listening * .06 + processing * .08);
+      if (strength < .005) continue;
+      const points = [], radius = .48 + (listening > .5 ? 1 - phase : phase) * .5;
+      for (let i = 0; i <= 64; i++) {
+        const a = i / 64 * tau, r = radius + Math.sin(a * 4 + layer + t * .25) * .035;
+        points.push([Math.cos(a) * r, Math.sin(a) * r * .85, Math.sin(a * 2 + layer) * .15]);
+      }
+      this.path(points, { alpha: strength, kind: layer === 1 ? 'deep' : 'main', weight: 1 });
+    }
+  }
+
+  tick(now) {
+    this.frame = requestAnimationFrame(this.tick);
+    if (document.hidden) { this.last = null; return; }
+    const dt = this.last === null ? 0 : Math.min((now - this.last) / 1000, .05);
+    this.last = now;
+    if (!this.reducedMotion.matches) this.elapsed += dt;
+    const target = StarkHologram.states[this.state];
+    const mix = 1 - Math.exp(-dt * 3.5);
+    for (const key of Object.keys(this.weights)) this.weights[key] += ((key === this.state ? 1 : 0) - this.weights[key]) * mix;
+    this.speed += (target.speed - this.speed) * mix;
+    this.activity += (target.activity - this.activity) * mix;
+    const rotationRate = { jarvis: 1, friday: 1.18, edith: .3, vision: .58 }[this.ai];
+    if (!this.reducedMotion.matches) this.rotation += dt * this.speed * rotationRate;
+    const ax = -.16 + Math.sin(this.rotation * .27) * .10, ay = this.rotation + .46;
+    this.basis = [Math.sin(ax), Math.cos(ax), Math.sin(ay), Math.cos(ay), Math.sin(-.12), Math.cos(-.12)];
+    this.opacity += (1 - this.opacity) * (1 - Math.exp(-dt * 4));
+    const palette = StarkHologram.palettes[this.ai];
+    this.palette = Object.fromEntries(Object.entries(palette).map(([key, color]) => [key, color.map((v, i) => this.palette[key][i] + (v - this.palette[key][i]) * mix)]));
+
+    const t = this.elapsed;
+    if (this.signalReader) {
+      const signal = this.signalReader(now);
+      this.externalLevel = signal.level;
+      for (let i = 0; i < 24; i++) this.bands[i] += ((signal.bands?.[i] || 0) - this.bands[i]) * (1 - Math.exp(-dt * 12));
+    }
+    let envelope = .035 + (Math.sin(t * 1.1) + 1) * .015;
+    if (this.state === 'responding') {
+      const phrase = Math.pow(Math.max(0, Math.sin(t * 1.45 - .5)), .6);
+      const syllable = .5 + .24 * Math.sin(t * 8.2) + .12 * Math.sin(t * 13.1 + .7);
+      envelope = .035 + phrase * syllable * 1.3;
+    } else if (this.state === 'listening') envelope = .07 + .035 * (1 + Math.sin(t * 2.1));
+    else if (this.state === 'processing') envelope = .11 + .025 * Math.sin(t * 2.7);
+    if (this.externalLevel !== null) envelope = this.externalLevel;
+    if (this.reducedMotion.matches) envelope *= .35;
+    const smoothing = 1 - Math.exp(-dt / (envelope > this.level ? .065 : .23));
+    this.level += (envelope - this.level) * smoothing;
+    const motion = this.reducedMotion.matches ? .08 : 1;
+    const desiredExpansion = 1 + motion * (this.weights.responding * (.075 + this.level * .48)
+      + this.weights.listening * this.level * .15 - this.weights.processing * .10
+      + Math.sin(t * 1.25) * .008);
+    this.expansion += (desiredExpansion - this.expansion) * (1 - Math.exp(-dt * 9));
+
+    const g = this.g, ctx = this.ctx;
+    g.clearRect(0, 0, this.width, this.height);
+    g.globalCompositeOperation = 'lighter';
+    g.lineCap = 'round';
+    this.renderStateField();
+    if (this.ai === 'jarvis') this.renderJarvis();
+    else if (this.ai === 'friday') this.renderFriday();
+    else if (this.ai === 'edith') this.renderEdith();
+    else this.renderVision();
+    ctx.clearRect(0, 0, this.width, this.height);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = this.opacity;
+    ctx.save();
+    if (this.displayMode === 'fan') {
+      ctx.beginPath();
+      ctx.arc(this.cx, this.cy, Math.min(this.width, this.height) * .48, 0, Math.PI * 2);
+      ctx.clip();
+    }
+    ctx.drawImage(this.light, 0, 0, this.width, this.height);
+    // Dos radios de difusión conservan los filamentos nítidos bajo el resplandor.
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .36 * this.opacity;
+    ctx.filter = `blur(${Math.max(1.5, this.radius * .012)}px)`;
+    const pad = this.radius * 1.8;
+    const x = Math.max(0, this.cx - pad), y = Math.max(0, this.cy - pad);
+    const w = Math.min(this.width - x, pad * 2), h = Math.min(this.height - y, pad * 2);
+    const bloom = () => ctx.drawImage(this.light, x * this.dpr, y * this.dpr, w * this.dpr, h * this.dpr, x, y, w, h);
+    bloom();
+    ctx.globalAlpha = .17 * this.opacity;
+    ctx.filter = `blur(${Math.max(3, this.radius * .035)}px)`;
+    bloom();
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    if (now - this.lastUI > 70) {
+      this.onFrame({ time: t, level: this.level, speed: this.speed, activity: this.activity, expansion: this.expansion, bands: this.bands });
+      this.lastUI = now;
+    }
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.frame);
+    this.observer.disconnect();
+    document.removeEventListener('visibilitychange', this.onVisibility);
+  }
+}
+
+const params = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const aiProfiles = {
+  jarvis: { name: 'J.A.R.V.I.S.', sub: 'Just A Rather Very Intelligent System', engine: 'MATRIZ DORADA', nodes: 'CINTAS DE DATOS', index: '01' },
+  friday: { name: 'F.R.I.D.A.Y.', sub: 'Asistente de armadura. Diagnóstico y apoyo táctico.', engine: 'SISTEMA TÁCTICO', nodes: 'HACES DE DATOS', index: '02' },
+  edith: { name: 'E.D.I.T.H.', sub: 'Even Dead, I’m The Hero', engine: 'INTERFAZ ÓPTICA', nodes: 'RETÍCULA / RED AR', index: '03' },
+  vision: { name: 'VISIÓN', sub: 'Consciencia sintética. Red sináptica y núcleo de energía.', engine: 'RED SINTÉTICA', nodes: 'MALLA / SINAPSIS', index: '04' }
+};
+const stateProfiles = {
+  idle: { text: 'EN ESPERA', proto: 'DISPONIBLE', channel: 'CANAL EN REPOSO', description: 'A la espera de una nueva interacción.' },
+  listening: { text: 'ESCUCHANDO', proto: 'ENTRADA DE VOZ', channel: 'RECEPCIÓN DE VOZ', description: 'Recibiendo tu voz.' },
+  processing: { text: 'PENSANDO', proto: 'PROCESAMIENTO', channel: 'ANÁLISIS EN CURSO', description: 'Elaborando una respuesta.' },
+  responding: { text: 'RESPONDIENDO', proto: 'SALIDA DE VOZ', channel: 'TRANSMISIÓN DE VOZ', description: 'Transmitiendo la respuesta.' }
+};
+const valid = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
+const clamp = value => Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+let currentAI = valid(aiProfiles, params.get('ai')) ? params.get('ai') : 'jarvis';
+let currentState = valid(stateProfiles, params.get('state')) ? params.get('state') : 'idle';
+let mode = 'preview', connection = 'disconnected', lastAgentPacket = 0, stateSince = performance.now();
+let transcript = '', detail = '', demoStarted = null, disposed = false;
+let audioCtx = null, analyser = null, audioSource = null, micStream = null, micActive = false, micPending = false;
+let micGeneration = 0, wakeLock = null, wakeWanted = false, wakePending = false;
+const audioChannels = { input: { level: 0, bands: [], at: -Infinity, reader: null }, output: { level: 0, bands: [], at: -Infinity, reader: null } };
+const barElements = Array.from({ length: 24 }, () => {
+  const bar = document.createElement('span'); bar.className = 'wave-bar'; $('wave-bars').appendChild(bar); return bar;
+});
+
+function analyserReader(node) {
+  let samples = new Float32Array(node.fftSize), bins = new Uint8Array(node.frequencyBinCount);
+  return () => {
+    if (samples.length !== node.fftSize) { samples = new Float32Array(node.fftSize); bins = new Uint8Array(node.frequencyBinCount); }
+    node.getFloatTimeDomainData(samples);
+    node.getByteFrequencyData(bins);
+    let sum = 0;
+    for (const value of samples) sum += value * value;
+    const rms = Math.sqrt(sum / samples.length);
+    const bands = Array.from({ length: 24 }, (_, i) => {
+      const lo = Math.floor(Math.pow(i / 24, 1.8) * bins.length * .65);
+      const hi = Math.max(lo + 1, Math.floor(Math.pow((i + 1) / 24, 1.8) * bins.length * .65));
+      let power = 0;
+      for (let j = lo; j < hi; j++) power += bins[j];
+      return power / (hi - lo) / 255;
+    });
+    return { level: clamp((rms - .004) * 7), bands };
+  };
+}
+
+function readSignal(now) {
+  if (mode === 'live' && connection === 'connected' && now - lastAgentPacket > 15000) {
+    disconnectAgent('Se ha perdido la señal del agente.');
+  }
+  if (demoStarted !== null) {
+    const step = (now - demoStarted) / 1000 % 19;
+    const next = step < 3 ? 'idle' : step < 7 ? 'listening' : step < 10 ? 'processing' : 'responding';
+    if (next !== currentState) setState(next);
+  }
+  const channel = currentState === 'responding' ? audioChannels.output : currentState === 'listening' ? audioChannels.input : null;
+  if (channel?.reader) {
+    try { return channel.reader(); } catch { channel.reader = null; }
+  }
+  if (channel && now - channel.at < 350) return { level: channel.level, bands: channel.bands };
+  // A paused TTS stream decays to silence; the microphone never drives the output.
+  return { level: mode === 'preview' && !micActive ? null : 0, bands: [] };
+}
+
+const hologram = new StarkHologram($('holo-canvas'), {
+  ai: currentAI, state: currentState,
+  onFrame({ time, level, expansion, bands }) {
+    const simulated = mode === 'preview' && !micActive;
+    for (let i = 0; i < barElements.length; i++) {
+      const sample = simulated ? level * (.4 + .6 * Math.sin(i / 23 * Math.PI)) * (.8 + .2 * Math.sin(time * 3 + i)) : bands[i] || level * .4;
+      barElements[i].style.transform = `scaleY(${Math.max(.025, clamp(sample * 1.4))})`;
+    }
+    $('val-gain').textContent = `${Math.round(level * 100)} %`;
+    $('val-rpm').textContent = `${Math.round(expansion * 100)} %`;
+    $('state-duration').textContent = `${((performance.now() - stateSince) / 1000).toFixed(1)} s`;
+    $('signal-unit').textContent = currentState === 'responding' ? 'VOZ DE SALIDA' : currentState === 'listening' ? 'VOZ DE ENTRADA' : 'CANAL EN REPOSO';
+  }
+});
+hologram.signalReader = readSignal;
+
+function syncURL() {
+  const url = new URL(location.href);
+  url.searchParams.set('ai', currentAI); url.searchParams.set('state', currentState);
+  url.searchParams.set('display', hologram.displayMode);
+  try { history.replaceState(null, '', url); } catch {}
+}
+function updateBadge() {
+  const st = stateProfiles[currentState];
+  $('status-badge').textContent = `${aiProfiles[currentAI].name} / ${st.text}`;
+  $('val-proto').textContent = st.proto;
+  $('channel-name').textContent = st.channel;
+  $('signal-description').textContent = st.description;
+  $('session-text').textContent = transcript || detail || (mode === 'live' && connection !== 'connected' ? 'Esperando conexión con el agente.' : st.description);
+  $('session-text').classList.toggle('transcript', !!transcript);
+  const source = mode === 'preview' ? (demoStarted === null ? 'VISTA PREVIA' : 'DEMOSTRACIÓN') : connection === 'connected' ? 'AGENTE CONECTADO' : connection === 'error' ? 'ERROR DE CONEXIÓN' : 'AGENTE DESCONECTADO';
+  $('connection-label').textContent = source;
+  $('session-source').textContent = mode === 'preview' ? (micActive ? 'MICRÓFONO LOCAL' : 'MOVIMIENTO SIMULADO') : connection === 'connected' ? 'SESIÓN EN DIRECTO' : 'SIN SEÑAL';
+  $('val-audio').textContent = currentState === 'responding' ? (mode === 'preview' ? 'VOZ SIMULADA' : 'AUDIO DEL AGENTE') : micActive ? 'MICRÓFONO EN DIRECTO' : mode === 'preview' ? 'ENVOLVENTE SIMULADA' : 'AUDIO EXTERNO';
+  document.body.dataset.state = currentState;
+  document.body.dataset.connection = mode === 'preview' ? 'preview' : connection;
+  $('btn-demo').setAttribute('aria-pressed', String(demoStarted !== null));
+  $('btn-demo').textContent = demoStarted === null ? 'Demostración' : 'Detener demo';
+}
+function setAI(key) {
+  if (!valid(aiProfiles, key)) return;
+  currentAI = key;
+  const ai = aiProfiles[key], palette = StarkHologram.palettes[key], root = document.documentElement.style;
+  root.setProperty('--primary', `rgb(${palette.main})`); root.setProperty('--secondary', `rgb(${palette.hot})`); root.setProperty('--rgb', palette.main.join(','));
+  $('ui-title').textContent = ai.name; $('ui-sub').textContent = ai.sub;
+  $('val-engine').textContent = ai.engine; $('val-nodes').textContent = ai.nodes;
+  $('profile-source').textContent = 'STARK / INTERFAZ DE PRESENCIA';
+  $('profile-index').textContent = `${ai.index}—04`;
+  $('holo-canvas').setAttribute('aria-label', `Holograma reactivo de ${ai.name}`);
+  document.title = `${ai.name} · STARK Presence`;
+  document.body.dataset.ai = key;
+  for (const btn of document.querySelectorAll('.ai-btn[data-ai]')) { btn.classList.toggle('active', btn.dataset.ai === key); btn.setAttribute('aria-pressed', String(btn.dataset.ai === key)); }
+  hologram.setAI(key); updateBadge(); syncURL();
+}
+function setState(key) {
+  if (!valid(stateProfiles, key)) return;
+  if (key !== currentState) { stateSince = performance.now(); transcript = ''; detail = ''; }
+  currentState = key; hologram.setState(key);
+  for (const btn of document.querySelectorAll('.hud-btn[data-state]')) { btn.classList.toggle('active', btn.dataset.state === key); btn.setAttribute('aria-pressed', String(btn.dataset.state === key)); }
+  updateBadge(); syncURL();
+}
+function preview(key) {
+  mode = 'preview'; demoStarted = null; transcript = detail = '';
+  for (const channel of Object.values(audioChannels)) { channel.at = -Infinity; channel.reader = null; }
+  if (micActive) stopMic();
+  setState(key); updateBadge();
+}
+function disconnectAgent(reason = '') {
+  connection = 'disconnected'; mode = 'live'; demoStarted = null;
+  if (micActive || micPending) stopMic();
+  for (const channel of Object.values(audioChannels)) { channel.at = -Infinity; channel.reader = null; }
+  setState('idle'); transcript = ''; detail = reason; updateBadge();
+}
+
+/**
+ * Integration API, no backend or audio playback is provided by this page.
+ * StarkHUD.update({ state:'responding', outputLevel:0.7, outputBands:[...24 values], transcript:'Hola' });
+ * Send normalized levels 0..1 at 20–60 Hz. Missing samples decay after 350 ms.
+ * Input and output are separate; state:'thinking' is accepted as 'processing'.
+ * Call heartbeat() at least every 5 s while a live session is idle or thinking.
+ * update({connection:'disconnected'|'error', detail:'...'}) closes the live visual session.
+ * attachAnalyser('output', analyserNode) reads existing TTS audio; it does not play it.
+ * update() also accepts same-origin parent postMessage({type:'stark-ai', ...packet}, origin).
+ * For a different parent origin, configure ?parentOrigin=https://your-host.example explicitly.
+ */
+function updateAgent(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const accepted = valid(aiProfiles, data.ai) || valid(stateProfiles, data.state) || data.state === 'thinking'
+    || ['inputLevel','outputLevel','level'].some(key => Number.isFinite(data[key]))
+    || ['inputBands','outputBands'].some(key => Array.isArray(data[key]))
+    || ['transcript','detail'].some(key => typeof data[key] === 'string')
+    || ['connected','disconnected','error'].includes(data.connection) || data.heartbeat === true;
+  if (!accepted) return false;
+  mode = 'live'; demoStarted = null; lastAgentPacket = performance.now();
+  if (data.connection === 'disconnected' || data.connection === 'error') {
+    disconnectAgent(typeof data.detail === 'string' ? data.detail.slice(0, 300) : '');
+    connection = data.connection; updateBadge(); return true;
+  }
+  connection = 'connected';
+  if (valid(aiProfiles, data.ai)) setAI(data.ai);
+  const next = data.state === 'thinking' ? 'processing' : data.state;
+  if (valid(stateProfiles, next)) setState(next);
+  for (const key of ['input', 'output']) {
+    const channel = audioChannels[key];
+    const legacy = Object.hasOwn(data, 'level') && (currentState === 'responding' ? key === 'output' : key === 'input');
+    const value = legacy ? data.level : data[key + 'Level'];
+    if (Number.isFinite(value)) { channel.level = clamp(value); channel.at = lastAgentPacket; }
+    if (Array.isArray(data[key + 'Bands'])) channel.bands = Array.from({ length: 24 }, (_, i) => clamp(data[key + 'Bands'][i]));
+  }
+  if (typeof data.transcript === 'string') transcript = data.transcript.slice(0, 600);
+  if (typeof data.detail === 'string') detail = data.detail.slice(0, 300);
+  updateBadge(); return true;
+}
+const allowedOrigin = (() => { try { return new URL(params.get('parentOrigin')).origin; } catch { return location.origin; } })();
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.origin !== allowedOrigin || event.data?.type !== 'stark-ai') return;
+  updateAgent(event.data);
+});
+window.StarkHUD = Object.freeze({
+  update: updateAgent,
+  heartbeat() { lastAgentPacket = performance.now(); },
+  disconnect: disconnectAgent,
+  preview,
+  setDisplay,
+  attachAnalyser(channel, node) {
+    if (!Object.hasOwn(audioChannels, channel) || !node || typeof node.getFloatTimeDomainData !== 'function' || typeof node.getByteFrequencyData !== 'function') return false;
+    audioChannels[channel].reader = analyserReader(node); return true;
+  },
+  detachAnalyser(channel) { if (Object.hasOwn(audioChannels, channel)) audioChannels[channel].reader = null; },
+  getSnapshot() { return { ai: currentAI, state: currentState, mode, connection, display: hologram.displayMode, level: hologram.level, expansion: hologram.expansion }; }
+});
+
+function stopMic() {
+  micGeneration++; micActive = false;
+  if (micStream) micStream.getTracks().forEach(track => track.stop());
+  if (audioSource) audioSource.disconnect();
+  if (audioCtx && audioCtx.state !== 'closed') audioCtx.close().catch(() => {});
+  micStream = audioCtx = analyser = audioSource = null;
+  audioChannels.input.reader = null; audioChannels.input.at = -Infinity;
+  $('btn-mic').classList.remove('active'); $('btn-mic').setAttribute('aria-pressed', 'false'); $('mic-label').textContent = 'Activar micrófono';
+  updateBadge();
+}
+async function toggleMic() {
+  if (micPending) return;
+  $('mic-error').hidden = true;
+  if (micActive) { stopMic(); return; }
+  if (!navigator.mediaDevices?.getUserMedia) { $('mic-error').textContent = 'El micrófono requiere HTTPS o localhost.'; $('mic-error').hidden = false; return; }
+  const generation = ++micGeneration;
+  micPending = true; $('btn-mic').disabled = true; $('mic-label').textContent = 'Conectando…';
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (disposed || generation !== micGeneration) { stream.getTracks().forEach(track => track.stop()); return; }
+    micStream = stream;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)(); await audioCtx.resume();
+    if (disposed || generation !== micGeneration) { stopMic(); return; }
+    audioSource = audioCtx.createMediaStreamSource(stream); analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024;
+    audioSource.connect(analyser); audioChannels.input.reader = analyserReader(analyser);
+    micActive = true;
+    stream.getTracks().forEach(track => track.addEventListener('ended', stopMic, { once: true }));
+    $('btn-mic').classList.add('active'); $('btn-mic').setAttribute('aria-pressed', 'true'); $('mic-label').textContent = 'Desactivar micrófono';
+    demoStarted = null; setState('listening');
+  } catch (error) {
+    stream?.getTracks().forEach(track => track.stop()); stopMic();
+    $('mic-error').textContent = error.name === 'NotAllowedError' ? 'Permiso de micrófono denegado. Revisa los permisos del navegador.' : 'No se pudo abrir el micrófono. Comprueba que esté conectado y disponible.';
+    $('mic-error').hidden = false;
+  } finally { micPending = false; $('btn-mic').disabled = false; if (!micActive) $('mic-label').textContent = 'Activar micrófono'; }
+}
+
+function setDisplay(value) {
+  if (!['tablet', 'fan'].includes(value)) return;
+  hologram.displayMode = value;
+  document.body.classList.toggle('fan', value === 'fan');
+  $('btn-display').textContent = value === 'fan' ? 'Volver a tablet' : 'Salida LED';
+  $('btn-display').setAttribute('aria-pressed', String(value === 'fan'));
+  document.body.classList.remove('show-exit');
+  requestAnimationFrame(hologram.resize); syncURL();
+}
+function toggleCinema() {
+  const active = document.body.classList.toggle('cinema');
+  $('btn-cinema').setAttribute('aria-pressed', String(active)); $('btn-cinema').textContent = active ? 'Mostrar interfaz' : 'Modo cine';
+  requestAnimationFrame(hologram.resize);
+}
+async function toggleFullscreen() {
+  try { if (document.fullscreenElement) await document.exitFullscreen?.(); else await document.documentElement.requestFullscreen?.(); } catch {}
+}
+async function acquireWakeLock() {
+  if (!wakeWanted || wakePending || document.hidden || !navigator.wakeLock) return;
+  wakePending = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!wakeWanted) { await lock.release(); return; }
+    wakeLock = lock; $('btn-awake').textContent = 'Pantalla activa'; $('btn-awake').setAttribute('aria-pressed', 'true');
+    lock.addEventListener('release', () => { if (wakeLock === lock) { wakeLock = null; $('btn-awake').textContent = 'Mantener encendida'; $('btn-awake').setAttribute('aria-pressed', 'false'); } });
+  } catch { wakeWanted = false; $('btn-awake').textContent = 'Pantalla: no disponible'; }
+  finally { wakePending = false; }
+}
+$('btn-awake').addEventListener('click', async () => {
+  wakeWanted = !wakeWanted;
+  if (wakeWanted) await acquireWakeLock(); else { await wakeLock?.release(); wakeLock = null; }
+});
+if (!navigator.wakeLock) $('btn-awake').hidden = true;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) acquireWakeLock(); });
+document.addEventListener('fullscreenchange', () => $('btn-fullscreen').setAttribute('aria-pressed', String(!!document.fullscreenElement)));
+if (!document.fullscreenEnabled) $('btn-fullscreen').hidden = true;
+for (const btn of document.querySelectorAll('.ai-btn[data-ai]')) btn.addEventListener('click', () => setAI(btn.dataset.ai));
+for (const btn of document.querySelectorAll('.hud-btn[data-state]')) btn.addEventListener('click', () => preview(btn.dataset.state));
+$('btn-mic').addEventListener('click', toggleMic);
+$('btn-cinema').addEventListener('click', toggleCinema);
+$('btn-fullscreen').addEventListener('click', toggleFullscreen);
+$('btn-display').addEventListener('click', () => setDisplay(hologram.displayMode === 'fan' ? 'tablet' : 'fan'));
+$('btn-demo').addEventListener('click', () => {
+  const active = demoStarted !== null; preview('idle'); demoStarted = active ? null : performance.now(); updateBadge();
+});
+let exitTimer;
+document.addEventListener('pointerdown', () => {
+  if (!document.body.matches('.fan, .cinema, .clean')) return;
+  document.body.classList.add('show-exit'); clearTimeout(exitTimer);
+  exitTimer = setTimeout(() => document.body.classList.remove('show-exit'), 4500);
+});
+function showInterface() {
+  document.body.classList.remove('cinema','clean','minimal','show-exit');
+  $('btn-cinema').setAttribute('aria-pressed', 'false'); $('btn-cinema').textContent = 'Modo cine';
+  setDisplay('tablet');
+}
+$('btn-exit').addEventListener('click', showInterface);
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.isContentEditable) return;
+  if (/^[1-4]$/.test(event.key)) preview(['idle','listening','processing','responding'][Number(event.key)-1]);
+  else if (event.key.toLowerCase() === 'h') toggleCinema();
+  else if (event.key.toLowerCase() === 'f') toggleFullscreen();
+  else if (event.key === 'Escape') showInterface();
+});
+function updateClock() {
+  $('clock').textContent = new Date().toLocaleTimeString('es-ES', { hour12: false });
+  $('date-str').textContent = new Date().toLocaleDateString('es-ES');
+}
+const clockTimer = setInterval(updateClock, 1000); updateClock();
+document.body.classList.toggle('minimal', params.get('hud') === 'minimal');
+document.body.classList.toggle('clean', params.get('hud') === 'none');
+document.body.classList.toggle('transparent', params.get('transparent') === '1');
+setAI(currentAI); setState(currentState); setDisplay(params.get('display') === 'fan' ? 'fan' : 'tablet');
+if (params.get('mode') === 'live') disconnectAgent();
+if (params.get('demo') === '1' && mode === 'preview') { demoStarted = performance.now(); updateBadge(); }
+const layoutObserver = new ResizeObserver(() => hologram.resize()); layoutObserver.observe($('hud-footer')); layoutObserver.observe(document.querySelector('.hud-header'));
+window.addEventListener('pagehide', event => {
+  stopMic(); wakeLock?.release(); clearTimeout(exitTimer);
+  if (!event.persisted) { disposed = true; hologram.destroy(); layoutObserver.disconnect(); clearInterval(clockTimer); }
+});
+
+</script>
+</body>
+</html>

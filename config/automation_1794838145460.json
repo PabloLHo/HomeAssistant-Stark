@@ -1,0 +1,210 @@
+{
+  "id": "1794838145460",
+  "alias": "Stark · Sincronizar asistente y saludo nativo",
+  "mode": "restart",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "input_select.ia_activa_tablet",
+      "to": [
+        "jarvis",
+        "friday",
+        "edith",
+        "vision"
+      ]
+    },
+    {
+      "trigger": "state",
+      "entity_id": "input_boolean.stark_forzar_local",
+      "to": [
+        "on",
+        "off"
+      ]
+    },
+    {
+      "trigger": "homeassistant",
+      "event": "start"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "binary_sensor.vaca_samsung_smt515_4928_connected",
+      "to": "on"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "select.vaca_samsung_smt515_4928_wake_word",
+      "attribute": "options"
+    },
+    {
+      "trigger": "state",
+      "entity_id": "select.vaca_samsung_smt515_4928_wake_word_sound",
+      "attribute": "options"
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "template",
+      "value_template": "{{ states('input_select.ia_activa_tablet') in ['jarvis','friday','edith','vision'] }}"
+    }
+  ],
+  "actions": [
+    {
+      "wait_template": "{{ has_value('select.vaca_samsung_smt515_4928_assistant') and has_value('select.vaca_samsung_smt515_4928_wake_word') }}",
+      "timeout": {
+        "seconds": 30
+      },
+      "continue_on_timeout": false
+    },
+    {
+      "variables": {
+        "ai": "{{ states('input_select.ia_activa_tablet') }}",
+        "assistant_map": {
+          "jarvis": "Jarvis (ES)",
+          "friday": "Friday (ES)",
+          "edith": "Edith (ES)",
+          "vision": "Vision (ES)"
+        }
+      }
+    },
+    {
+      "variables": {
+        "assistant_option": "{{ 'Asistente local completo' if is_state('input_boolean.stark_forzar_local','on') else assistant_map[ai] }}",
+        "greeting_option": "{% set ns = namespace(value='') %}{% for option in state_attr('select.vaca_samsung_smt515_4928_wake_word_sound','options') or [] %}{% if option | lower | replace(' ','_') | replace('-','_') == 'que_quiere_senor' %}{% set ns.value = option %}{% endif %}{% endfor %}{{ ns.value }}"
+      }
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ assistant_option in (state_attr('select.vaca_samsung_smt515_4928_assistant','options') or []) }}"
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ states('select.vaca_samsung_smt515_4928_assistant') != assistant_option }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "select.select_option",
+          "target": {
+            "entity_id": "select.vaca_samsung_smt515_4928_assistant"
+          },
+          "data": {
+            "option": "{{ assistant_option }}"
+          }
+        }
+      ]
+    },
+    {
+      "wait_template": "{{ states('select.vaca_samsung_smt515_4928_assistant') == assistant_option }}",
+      "timeout": {
+        "seconds": 5
+      },
+      "continue_on_timeout": false
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ states('select.vaca_samsung_smt515_4928_wake_word') in ['None','unknown','unavailable'] and 'Hey Jarvis' in (state_attr('select.vaca_samsung_smt515_4928_wake_word','options') or []) }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "select.select_option",
+          "target": {
+            "entity_id": "select.vaca_samsung_smt515_4928_wake_word"
+          },
+          "data": {
+            "option": "Hey Jarvis"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ greeting_option != '' and states('select.vaca_samsung_smt515_4928_wake_word_sound') != greeting_option }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "select.select_option",
+          "target": {
+            "entity_id": "select.vaca_samsung_smt515_4928_wake_word_sound"
+          },
+          "data": {
+            "option": "{{ greeting_option }}"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ is_state('switch.vaca_samsung_smt515_4928_auto_brightness','on') }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "switch.turn_off",
+          "continue_on_error": true,
+          "target": {
+            "entity_id": "switch.vaca_samsung_smt515_4928_auto_brightness"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ states('select.vaca_samsung_smt515_4928_noise_suppression_level') == 'off' and 'medium' in (state_attr('select.vaca_samsung_smt515_4928_noise_suppression_level','options') or []) }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "select.select_option",
+          "continue_on_error": true,
+          "target": {
+            "entity_id": "select.vaca_samsung_smt515_4928_noise_suppression_level"
+          },
+          "data": {
+            "option": "medium"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ states('sensor.vaca_samsung_smt515_4928_current_path') in ['/home/overview'] }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "vaca.send_event",
+          "continue_on_error": true,
+          "target": {
+            "entity_id": "assist_satellite.vaca_samsung_smt515_4928"
+          },
+          "data": {
+            "event_name": "navigate",
+            "event_value": {
+              "url": "/hogar-tablet/inicio"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "action": "script.stark_reconciliar_tablet"
+    }
+  ],
+  "trace": {
+    "stored_traces": 10
+  }
+}

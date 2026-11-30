@@ -1,0 +1,156 @@
+{
+  "alias": "Stark · Aplicar o restaurar privacidad del panel",
+  "mode": "queued",
+  "max": 6,
+  "max_exceeded": "silent",
+  "sequence": [
+    {
+      "condition": "template",
+      "value_template": "{{ (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) and (is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and states('switch.vaca_samsung_smt515_4928_mute') in ['on', 'off']) and has_value('select.vaca_samsung_smt515_4928_motion_detection') }}"
+    },
+    {
+      "variables": {
+        "saved": "{{ states('input_text.stark_privacidad_previa') }}",
+        "choices": "{{ state_attr('select.vaca_samsung_smt515_4928_motion_detection', 'options') or [] }}"
+      }
+    },
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ is_state('input_boolean.stark_modo_privacidad', 'on') and is_state('timer.stark_privacidad', 'active') and 'none' in choices }}"
+            }
+          ],
+          "sequence": [
+            {
+              "if": [
+                {
+                  "condition": "template",
+                  "value_template": "{{ not (states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) }}"
+                }
+              ],
+              "then": [
+                {
+                  "action": "input_text.set_value",
+                  "target": {
+                    "entity_id": "input_text.stark_privacidad_previa"
+                  },
+                  "data": {
+                    "value": "{{ (states('input_text.stark_pausa_mute_previo') if is_state('input_boolean.stark_pausa_microfono', 'on') and states('input_text.stark_pausa_mute_previo') in ['on', 'off'] else states('switch.vaca_samsung_smt515_4928_mute')) ~ '|' ~ states('select.vaca_samsung_smt515_4928_motion_detection') }}"
+                  }
+                }
+              ]
+            },
+            {
+              "if": [
+                {
+                  "condition": "template",
+                  "value_template": "{{ is_state('input_boolean.stark_modo_privacidad', 'on') and is_state('switch.vaca_samsung_smt515_4928_mute', 'off') }}"
+                }
+              ],
+              "then": [
+                {
+                  "action": "switch.turn_on",
+                  "continue_on_error": true,
+                  "target": {
+                    "entity_id": "switch.vaca_samsung_smt515_4928_mute"
+                  }
+                }
+              ]
+            },
+            {
+              "if": [
+                {
+                  "condition": "template",
+                  "value_template": "{{ is_state('input_boolean.stark_modo_privacidad', 'on') and not is_state('select.vaca_samsung_smt515_4928_motion_detection', 'none') }}"
+                }
+              ],
+              "then": [
+                {
+                  "action": "select.select_option",
+                  "target": {
+                    "entity_id": "select.vaca_samsung_smt515_4928_motion_detection"
+                  },
+                  "data": {
+                    "option": "none"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "default": [
+        {
+          "condition": "template",
+          "value_template": "{{ is_state('input_boolean.stark_modo_privacidad', 'off') and '|' in saved }}"
+        },
+        {
+          "variables": {
+            "old_mute": "{{ saved.split('|', 1)[0] }}",
+            "old_motion": "{{ saved.split('|', 1)[1] }}"
+          }
+        },
+        {
+          "condition": "template",
+          "value_template": "{{ old_mute in ['on', 'off'] and old_motion in choices }}"
+        },
+        {
+          "if": [
+            {
+              "condition": "template",
+              "value_template": "{{ states('select.vaca_samsung_smt515_4928_motion_detection') != old_motion }}"
+            }
+          ],
+          "then": [
+            {
+              "action": "select.select_option",
+              "target": {
+                "entity_id": "select.vaca_samsung_smt515_4928_motion_detection"
+              },
+              "data": {
+                "option": "{{ old_motion }}"
+              }
+            }
+          ]
+        },
+        {
+          "variables": {
+            "restore_mute": "{{ 'on' if is_state('timer.stark_microfono', 'active') else old_mute }}"
+          }
+        },
+        {
+          "if": [
+            {
+              "condition": "template",
+              "value_template": "{{ is_state('input_boolean.stark_modo_privacidad', 'off') and states('switch.vaca_samsung_smt515_4928_mute') != restore_mute }}"
+            }
+          ],
+          "then": [
+            {
+              "action": "switch.turn_{{ restore_mute }}",
+              "target": {
+                "entity_id": "switch.vaca_samsung_smt515_4928_mute"
+              }
+            }
+          ]
+        },
+        {
+          "condition": "template",
+          "value_template": "{{ is_state('input_boolean.stark_modo_privacidad', 'off') and is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and is_state('switch.vaca_samsung_smt515_4928_mute', restore_mute) and is_state('select.vaca_samsung_smt515_4928_motion_detection', old_motion) }}"
+        },
+        {
+          "action": "input_text.set_value",
+          "target": {
+            "entity_id": "input_text.stark_privacidad_previa"
+          },
+          "data": {
+            "value": ""
+          }
+        }
+      ]
+    }
+  ]
+}

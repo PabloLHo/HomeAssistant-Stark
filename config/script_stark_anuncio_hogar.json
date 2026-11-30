@@ -1,0 +1,39 @@
+{
+  "alias": "Stark · Anuncio en el panel",
+  "description": "Reproduce un anuncio hablado en la tablet del Salón / Entrada",
+  "icon": "mdi:bullhorn-outline",
+  "mode": "queued",
+  "max": 3,
+  "fields": {
+    "mensaje": {
+      "name": "Mensaje",
+      "description": "Texto que anunciará la tablet del Salón / Entrada",
+      "required": true,
+      "example": "Llego en diez minutos.",
+      "selector": {
+        "text": {}
+      }
+    }
+  },
+  "sequence": [
+    {
+      "condition": "template",
+      "value_template": "{{ mensaje is defined and (mensaje | string | trim) != '' }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ (is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and states('switch.vaca_samsung_smt515_4928_mute') in ['on', 'off']) and is_state('switch.vaca_samsung_smt515_4928_mute', 'off') and not (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) }}"
+    },
+    {
+      "action": "assist_satellite.announce",
+      "continue_on_error": true,
+      "target": {
+        "entity_id": "assist_satellite.vaca_samsung_smt515_4928"
+      },
+      "data": {
+        "message": "{{ mensaje | string | trim }}",
+        "preannounce": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "alias": "Stark · Salir de modo privacidad",
+  "description": "Recupera los ajustes previos de micrófono y detección cuando la tablet está disponible",
+  "icon": "mdi:shield-check-outline",
+  "mode": "restart",
+  "sequence": [
+    {
+      "action": "input_boolean.turn_off",
+      "target": {
+        "entity_id": "input_boolean.stark_modo_privacidad"
+      }
+    },
+    {
+      "action": "timer.cancel",
+      "target": {
+        "entity_id": "timer.stark_privacidad"
+      }
+    },
+    {
+      "action": "script.stark_reconciliar_privacidad"
+    },
+    {
+      "action": "script.stark_revisar_pausa_microfono"
+    }
+  ]
+}

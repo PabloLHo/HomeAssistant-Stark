@@ -1,0 +1,71 @@
+STARK / HOME ASSISTANT — OPERACIONES Y ESTADO BASE
+Última verificación en vivo (MCP): 2026-11-29 20:04 Europe/Madrid
+Entorno: Home Assistant OS 18.4 · Core 2026.11.3 · Frontend 20261028.8 · VM x86_64 (2 vCPUs, 4 GB RAM)
+Estado: Plataforma base de voz, roles e interfaces cerrada y lista para migración a MiniPC.
+
+PANELES Y ROLES
+- http://192.168.1.43/hogar-tablet/inicio  -> Cuenta Panel (usuario normal, local_only, perfil wall_tablet)
+- http://192.168.1.43/hogar-movil/inicio   -> Cuenta Pablo (propietario/admin, perfil admin_mobile)
+- http://192.168.1.43/hogar-admin/inicio   -> Cuenta Hogar (admin, local_only, perfil admin_desktop)
+- http://192.168.1.43/stark-system/salud   -> Diagnóstico secundario de voz (solo admin, oculto en sidebar)
+Todos los IDs reales de Panel, Pablo y Hogar están vinculados en access/profiles.json y
+household-experiences.json sin cuentas pendientes y sin modificar permisos nativos.
+
+ÁREAS Y DISPOSITIVOS
+- Salón / Entrada (salon; alias: Salón, Entrada, Recibidor): VACA samsung_smt515_4928 + Tablet (Browser Mod)
+- Cocina (cocina; alias: Cocina): preparada para dispositivos en MiniPC
+- Dormitorio (dormitorio; alias: Cuarto, Habitación): preparada para dispositivos en MiniPC
+- Baño (bano; alias: Aseo, Cuarto de baño): preparada para dispositivos en MiniPC
+
+VOZ Y MODELOS IA (5 PIPELINES)
+- Jarvis (ES) [preferido]: conversation.stark_jarvis -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.piper (es_ES-jarvis-medium) | prefer_local_intents: true
+- Friday (ES): conversation.stark_friday -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.google_ai_tts (es-ES, aoede) | prefer_local_intents: true
+- Edith (ES): conversation.stark_edith -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.google_ai_tts (es-ES, kore) | prefer_local_intents: true
+- Vision (ES): conversation.stark_vision -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.piper (es_ES-davefx-medium) | prefer_local_intents: true
+- Asistente local completo: conversation.home_assistant | STT: stt.speech_to_phrase (es) | TTS: tts.piper (es_ES-jarvis-medium) | 100% local
+Add-ons de voz activos: Whisper 3.6.1 (language: es, vad_clip: true), Piper 2.5.4,
+Speech-to-Phrase 1.4.5 (integrado por Wyoming en core-speech-to-phrase:10300), openWakeWord 2.1.1 (threshold: 0.5).
+
+RESILIENCIA STARK ASSIST
+- custom_components/stark_assist envuelve los 4 perfiles Gemini con circuit breaker por código HTTP,
+  timeout configurable, probe read-only de metadatos (check_engine), reset_engine y self_test (solo admin).
+- Diferencia explícitamente modo sólo local manual (stark_forzar_local = on) de un corte temporal de la nube.
+- Nunca reintenta automáticamente una petición fallida que pudiera haber ejecutado acciones.
+
+TABLET WALL PANEL (SAMSUNG SM-T515 · VACA 0.14.1)
+- Entidades canónicas sin sufijo _2 (60/60 normalizadas); recuperación dinámica vía config_entry_id().
+- Pantalla y presencia: motion_detection = motion (sensibilidad 70), screen_on_with_motion = on,
+  screen_on_with_bump = on, screen_on_with_wake_word = on, auto_brightness = off,
+  screen_orientation = landscape, video_stream_enabled = off. Brillo reposo diurno: 12% (noche: <= 5%).
+- Despertar: por movimiento, toque en pantalla/orbe (pointerdown + gestos VACA) o wake word.
+- Audio y activación: wake_word = Hey Jarvis (disponible también Hola Jarvis), wake_word_sound = Que Quiere Senor,
+  noise_suppression_level = medium, continue_conversation = on, audio_input = Built-in Mic (bottom).
+- Holograma HTML (/local/ias-orb.html, v17): gestionado nativamente desde household-shell.mjs en la
+  tablet física (cuenta Panel o WebView SM-T515) con temporizador exacto de inactividad, sin depender
+  de browser_mod, con transcripciones STT/TTS en directo y animación reactiva en modo live.
+- Gestos táctiles 2 dedos: arriba = escuchar, abajo = alternar holograma, izquierda/derecha = cambiar IA.
+
+SCRIPTS (15) Y AUTOMATIZACIONES (17)
+- Generados desde build_config.py y empaquetados en config/package_stark.json.
+- Scripts de panel/voz (9): stark_reconciliar_tablet, stark_registrar_actividad, stark_despertar_tablet,
+  stark_mostrar_hud, stark_pausar_microfono, stark_reanudar_microfono, stark_revisar_pausa_microfono,
+  stark_recuperar_vaca, stark_recuperar_browser (condicionado a stark_usar_browser_mod = on).
+- Scripts domésticos (6): stark_buenos_dias, stark_buenas_noches, stark_modo_privacidad,
+  stark_salir_privacidad, stark_anuncio_hogar, stark_temporizador_rapido.
+- Automatizaciones activas (17/17): voz/latencia, pantalla/presencia/reposo, sincronización IA/saludo,
+  tema azul global, fin pausa micrófono, recuperación VACA/navegador, guardián periódico (90s + cooldown 10m),
+  avisos de copias HA/PC, retirada de avisos resueltos, gestos 2 dedos, fin privacidad, fin temporizador rápido,
+  propuesta de llegadas/salidas de Pablo por notificación accionable, briefing matinal opcional y alerta de batería baja.
+
+COPIAS DE SEGURIDAD Y VERIFICACIÓN
+- Copia automática HA: diaria 03:00 Europe/Madrid (7 retenidas).
+- Copia verificada PC: tarea VoicesCreator_Stark_HA_Backup (04:30 y al iniciar sesión), SHA-256 en .backups/homeassistant/.
+- Comprobaciones locales:
+  python -m unittest discover -s tests -v
+  node --check household-panel.js household-shell.mjs
+  node --test tests/test_household_navigation.mjs
+  python tools/deploy_experiences.py
+  python tools/verify_experiences.py
+  python tools/deploy_voices.py
+  python tools/audit_home.py
+- Detalle completo del estado base cerrado en ESTADO_BASE_2026-11-29.txt.

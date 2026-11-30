@@ -1,0 +1,235 @@
+{
+  "input_select": {
+    "stark_modo_pantalla": {
+      "name": "Modo de pantalla",
+      "options": [
+        "Automático",
+        "Siempre encendida",
+        "Noche",
+        "Apagada"
+      ],
+      "icon": "mdi:monitor-dashboard"
+    },
+    "stark_modo_casa": {
+      "name": "Modo de casa",
+      "options": [
+        "Casa",
+        "Fuera",
+        "Visitas"
+      ],
+      "icon": "mdi:home-outline"
+    },
+    "stark_ritmo_casa": {
+      "name": "Ritmo de casa",
+      "options": [
+        "Automático",
+        "Día",
+        "Noche"
+      ],
+      "icon": "mdi:theme-light-dark"
+    }
+  },
+  "input_boolean": {
+    "stark_horario_nocturno": {
+      "name": "Usar horario nocturno",
+      "icon": "mdi:weather-night"
+    },
+    "stark_forzar_local": {
+      "name": "Usar sólo el asistente local",
+      "icon": "mdi:home-lightning-bolt"
+    },
+    "stark_pausa_microfono": {
+      "name": "Pausa temporal del micrófono",
+      "icon": "mdi:microphone-off"
+    },
+    "stark_hud_manual": {
+      "name": "Mostrar holograma",
+      "icon": "mdi:atom"
+    },
+    "stark_modo_privacidad": {
+      "name": "Modo privacidad activo",
+      "icon": "mdi:shield-lock-outline"
+    },
+    "stark_briefing_matinal": {
+      "name": "Briefing matinal automático",
+      "icon": "mdi:weather-sunset-up"
+    }
+  },
+  "input_number": {
+    "stark_brillo_dia": {
+      "name": "Brillo de día",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "mode": "box",
+      "unit_of_measurement": "%"
+    },
+    "stark_brillo_noche": {
+      "name": "Brillo de noche",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "mode": "box",
+      "unit_of_measurement": "%"
+    },
+    "stark_brillo_reposo": {
+      "name": "Brillo en reposo",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "mode": "box",
+      "unit_of_measurement": "%"
+    },
+    "stark_volumen_dia": {
+      "name": "Volumen de voz de día",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "mode": "box"
+    },
+    "stark_volumen_noche": {
+      "name": "Volumen de voz de noche",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "mode": "box"
+    },
+    "stark_inactividad": {
+      "name": "Espera antes del reposo",
+      "min": 15,
+      "max": 600,
+      "step": 1,
+      "mode": "box",
+      "unit_of_measurement": "s"
+    },
+    "stark_apagado_pantalla": {
+      "name": "Apagado LCD tras reposo",
+      "min": 0,
+      "max": 1800,
+      "step": 30,
+      "mode": "box",
+      "unit_of_measurement": "s"
+    },
+    "stark_tiempo_maximo_ia": {
+      "name": "Tiempo máximo de Gemini",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "mode": "box",
+      "unit_of_measurement": "s"
+    },
+    "stark_latencia_voz": {
+      "name": "Tiempo hasta comenzar la respuesta",
+      "min": 0,
+      "max": 180,
+      "step": 0.01,
+      "mode": "box",
+      "unit_of_measurement": "s"
+    }
+  },
+  "input_datetime": {
+    "stark_ultima_actividad": {
+      "name": "Última actividad de la tablet",
+      "has_date": true,
+      "has_time": true
+    },
+    "stark_inicio_voz": {
+      "name": "Inicio de la última petición",
+      "has_date": true,
+      "has_time": true
+    },
+    "stark_recuperacion_vaca": {
+      "name": "Última recuperación de VACA",
+      "has_date": true,
+      "has_time": true
+    },
+    "stark_ultima_copia_externa": {
+      "name": "Última copia verificada en el PC",
+      "has_date": true,
+      "has_time": true
+    },
+    "stark_ultimo_briefing": {
+      "name": "Último briefing matinal",
+      "has_date": true,
+      "has_time": true
+    },
+    "stark_noche_inicio": {
+      "name": "Inicio del horario nocturno",
+      "has_date": false,
+      "has_time": true
+    },
+    "stark_noche_fin": {
+      "name": "Fin del horario nocturno",
+      "has_date": false,
+      "has_time": true
+    }
+  },
+  "input_text": {
+    "stark_estado_copia_externa": {
+      "name": "Estado de la copia del PC",
+      "max": 255
+    },
+    "stark_nota_hogar": {
+      "name": "Nota del hogar",
+      "max": 255,
+      "icon": "mdi:note-text-outline"
+    },
+    "stark_wifi_invitados": {
+      "name": "Wi-Fi invitados (Red|Clave)",
+      "max": 255,
+      "icon": "mdi:wifi-lock"
+    },
+    "stark_privacidad_previa": {
+      "name": "Ajustes previos de privacidad",
+      "max": 32
+    },
+    "stark_pausa_mute_previo": {
+      "name": "Micrófono antes de la pausa",
+      "max": 3
+    }
+  },
+  "timer": {
+    "stark_inactividad": {
+      "name": "Espera para reposo",
+      "restore": true
+    },
+    "stark_sueno_pantalla": {
+      "name": "Apagado LCD tras reposo",
+      "restore": true
+    },
+    "stark_pantalla_activa": {
+      "name": "Mantener pantalla despierta",
+      "restore": true
+    },
+    "stark_microfono": {
+      "name": "Pausa del micrófono",
+      "restore": true
+    },
+    "stark_privacidad": {
+      "name": "Modo privacidad",
+      "restore": true
+    },
+    "stark_cocina": {
+      "name": "Temporizador rápido",
+      "restore": true
+    }
+  },
+  "template": [
+    {
+      "binary_sensor": [
+        {
+          "name": "Stark Horario noche",
+          "unique_id": "stark_horario_noche",
+          "state": "{% set start = states('input_datetime.stark_noche_inicio') %}{% set end = states('input_datetime.stark_noche_fin') %}{% set time = now().strftime('%H:%M:%S') %}{% set rhythm = states('input_select.stark_ritmo_casa') %}{{ rhythm == 'Noche' or (rhythm != 'Día' and (is_state('input_select.stark_modo_pantalla', 'Noche') or (is_state('input_boolean.stark_horario_nocturno', 'on') and start not in ['unknown','unavailable'] and end not in ['unknown','unavailable'] and ((start <= time < end) if start < end else (time >= start or time < end))))) }}",
+          "icon": "mdi:weather-night"
+        },
+        {
+          "name": "Stark Copia externa atrasada",
+          "unique_id": "stark_copia_externa_atrasada",
+          "state": "{{ (as_timestamp(now()) - as_timestamp(states('input_datetime.stark_ultima_copia_externa'), 0)) > 172800 }}",
+          "device_class": "problem"
+        }
+      ]
+    }
+  ]
+}

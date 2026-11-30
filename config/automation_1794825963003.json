@@ -1,0 +1,124 @@
+{
+  "id": "1794825963003",
+  "alias": "Stark · Actividad y tiempo de respuesta de voz",
+  "mode": "restart",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "assist_satellite.vaca_samsung_smt515_4928",
+      "to": [
+        "idle",
+        "listening",
+        "processing",
+        "responding"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "action": "input_datetime.set_datetime",
+      "target": {
+        "entity_id": "input_datetime.stark_ultima_actividad"
+      },
+      "data": {
+        "timestamp": "{{ as_timestamp(now()) }}"
+      }
+    },
+    {
+      "action": "timer.start",
+      "target": {
+        "entity_id": "timer.stark_inactividad"
+      },
+      "data": {
+        "duration": "{{ states('input_number.stark_inactividad') | int(20) }}"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ (states('input_number.stark_apagado_pantalla') | int(0)) > 0 }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "timer.start",
+          "target": {
+            "entity_id": "timer.stark_sueno_pantalla"
+          },
+          "data": {
+            "duration": "{{ states('input_number.stark_apagado_pantalla') | int(300) }}"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.to_state.state == 'listening' }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "input_datetime.set_datetime",
+          "target": {
+            "entity_id": "input_datetime.stark_inicio_voz"
+          },
+          "data": {
+            "timestamp": "{{ as_timestamp(now()) }}"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.to_state.state == 'responding' and has_value('input_datetime.stark_inicio_voz') }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "input_number.set_value",
+          "target": {
+            "entity_id": "input_number.stark_latencia_voz"
+          },
+          "data": {
+            "value": "{{ [[as_timestamp(now()) - as_timestamp(states('input_datetime.stark_inicio_voz'), as_timestamp(now())), 0] | max, 180] | min | round(2) }}"
+          }
+        }
+      ]
+    },
+    {
+      "action": "script.stark_reconciliar_tablet"
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ trigger.to_state.state == 'idle' and trigger.from_state is not none and trigger.from_state.state in ['listening','processing','responding'] }}"
+        }
+      ],
+      "then": [
+        {
+          "delay": {
+            "seconds": 2
+          }
+        },
+        {
+          "action": "input_boolean.turn_off",
+          "target": {
+            "entity_id": "input_boolean.stark_hud_manual"
+          }
+        },
+        {
+          "action": "script.stark_reconciliar_tablet"
+        }
+      ]
+    }
+  ],
+  "trace": {
+    "stored_traces": 10
+  }
+}

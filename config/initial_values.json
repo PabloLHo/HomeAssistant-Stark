@@ -1,0 +1,9 @@
+{
+  "stark_brillo_dia": 75,
+  "stark_brillo_noche": 18,
+  "stark_brillo_reposo": 1,
+  "stark_volumen_dia": 6,
+  "stark_volumen_noche": 3,
+  "stark_inactividad": 30,
+  "stark_tiempo_maximo_ia": 25
+}

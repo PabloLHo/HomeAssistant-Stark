@@ -1,0 +1,20 @@
+{
+  "id": "stark_global_theme",
+  "alias": "Stark · Tema azul global al arrancar",
+  "triggers": [
+    {
+      "trigger": "homeassistant",
+      "event": "start"
+    }
+  ],
+  "actions": [
+    {
+      "action": "frontend.set_theme",
+      "data": {
+        "name": "Stark",
+        "name_dark": "Stark"
+      }
+    }
+  ],
+  "mode": "single"
+}
