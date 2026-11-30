@@ -6,7 +6,7 @@ export const EXPERIENCE_ROUTES = Object.freeze({
 });
 
 const TABLET_ID = 'vaca_samsung_smt515_4928';
-const HUD_VERSION = '18';
+const HUD_VERSION = '19';
 
 const WEATHER_LABELS = {
   'clear-night': 'Noche despejada', cloudy: 'Nublado', fog: 'Niebla', hail: 'Granizo',
@@ -157,7 +157,7 @@ export function computeTabletHudState(states, nowMs = Date.now()) {
     )
   );
   const rawAi = val('input_select.ia_activa_tablet', 'jarvis');
-  const ai = ['jarvis', 'friday', 'edith', 'vision'].includes(rawAi) ? rawAi : 'jarvis';
+  const ai = ['jarvis', 'friday'].includes(rawAi) ? rawAi : 'jarvis';
   const hudState = speaking ? voice : 'idle';
   const stt = val(`sensor.${TABLET_ID}_stt`, '');
   const tts = val(`sensor.${TABLET_ID}_tts`, '');

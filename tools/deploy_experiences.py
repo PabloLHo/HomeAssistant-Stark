@@ -141,6 +141,7 @@ def main():
             "/homeassistant/www/stark/household-panel.js": (ROOT / "household-panel.js").read_text(encoding="utf-8"),
             "/homeassistant/www/stark/household-shell.mjs": shell_source,
             "/homeassistant/www/stark/household-experiences.json": manifest_source,
+            "/homeassistant/www/ias-orb.html": (ROOT / "ias-orb.html").read_text(encoding="utf-8"),
         }
         for remote, after in sources.items():
             before = ha.read_file(remote)

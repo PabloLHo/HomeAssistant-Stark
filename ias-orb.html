@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Archivo interactivo de las inteligencias artificiales de Stark: J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H. y Visión.">
+<meta name="description" content="Archivo interactivo de las inteligencias artificiales de Stark: J.A.R.V.I.S. y F.R.I.D.A.Y.">
 <meta name="theme-color" content="#06090d">
 <meta name="color-scheme" content="dark">
 <title>STARK · Interfaz de presencia</title>
@@ -53,7 +53,7 @@
   .status-light { width: 4px; height: 4px; background: var(--primary); box-shadow: 0 0 8px rgba(var(--rgb),.5); }
   #status-badge { font-size: 9px; font-weight: 400; letter-spacing: .2em; color: var(--secondary); }
   #controls-wrap { max-width: 860px; margin: 0 auto; }
-  .ai-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #263039; border-bottom: 1px solid #263039; }
+  .ai-row { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid #263039; border-bottom: 1px solid #263039; }
   .ai-btn { position: relative; padding: 15px 12px 13px; border: 0; background: transparent; color: #8d999f; text-align: left; cursor: pointer; transition: color 220ms, background 220ms; }
   .ai-btn + .ai-btn { border-left: 1px solid #1a2229; }
   .ai-btn::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--primary); opacity: 0; transition: opacity 220ms; }
@@ -245,8 +245,6 @@
       <nav class="ai-row" aria-label="Inteligencia artificial" hidden>
         <button class="ai-btn active" data-ai="jarvis" id="ai-jarvis" aria-pressed="true"><span class="ai-index">01</span><span class="ai-name">J.A.R.V.I.S.</span><span class="ai-description">Matriz holográfica</span></button>
         <button class="ai-btn" data-ai="friday" id="ai-friday" aria-pressed="false"><span class="ai-index">02</span><span class="ai-name">F.R.I.D.A.Y.</span><span class="ai-description">Interfaz de armadura</span></button>
-        <button class="ai-btn" data-ai="edith" id="ai-edith" aria-pressed="false"><span class="ai-index">03</span><span class="ai-name">E.D.I.T.H.</span><span class="ai-description">Visión aumentada</span></button>
-        <button class="ai-btn" data-ai="vision" id="ai-vision" aria-pressed="false"><span class="ai-index">04</span><span class="ai-name">VISIÓN</span><span class="ai-description">Consciencia sintética</span></button>
       </nav>
       <div class="state-controls">
         <div class="state-row" role="group" aria-label="Estado de la inteligencia artificial" hidden>
@@ -1187,9 +1185,7 @@ const params = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const aiProfiles = {
   jarvis: { name: 'J.A.R.V.I.S.', sub: 'Just A Rather Very Intelligent System', engine: 'MATRIZ DORADA', nodes: 'CINTAS DE DATOS', index: '01' },
-  friday: { name: 'F.R.I.D.A.Y.', sub: 'Asistente de armadura. Diagnóstico y apoyo táctico.', engine: 'SISTEMA TÁCTICO', nodes: 'HACES DE DATOS', index: '02' },
-  edith: { name: 'E.D.I.T.H.', sub: 'Even Dead, I’m The Hero', engine: 'INTERFAZ ÓPTICA', nodes: 'RETÍCULA / RED AR', index: '03' },
-  vision: { name: 'VISIÓN', sub: 'Consciencia sintética. Red sináptica y núcleo de energía.', engine: 'RED SINTÉTICA', nodes: 'MALLA / SINAPSIS', index: '04' }
+  friday: { name: 'F.R.I.D.A.Y.', sub: 'Asistente de armadura. Diagnóstico y apoyo táctico.', engine: 'SISTEMA TÁCTICO', nodes: 'HACES DE DATOS', index: '02' }
 };
 const stateProfiles = {
   idle: { text: 'EN ESPERA', proto: 'DISPONIBLE', channel: 'CANAL EN REPOSO', description: 'A la espera de una nueva interacción.' },

@@ -8,9 +8,7 @@
       "entity_id": "input_select.ia_activa_tablet",
       "to": [
         "jarvis",
-        "friday",
-        "edith",
-        "vision"
+        "friday"
       ]
     },
     {
@@ -44,7 +42,7 @@
   "conditions": [
     {
       "condition": "template",
-      "value_template": "{{ states('input_select.ia_activa_tablet') in ['jarvis','friday','edith','vision'] }}"
+      "value_template": "{{ states('input_select.ia_activa_tablet') in ['jarvis','friday'] }}"
     }
   ],
   "actions": [
@@ -60,9 +58,7 @@
         "ai": "{{ states('input_select.ia_activa_tablet') }}",
         "assistant_map": {
           "jarvis": "Jarvis (ES)",
-          "friday": "Friday (ES)",
-          "edith": "Edith (ES)",
-          "vision": "Vision (ES)"
+          "friday": "Friday (ES)"
         }
       }
     },

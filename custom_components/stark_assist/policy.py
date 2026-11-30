@@ -6,8 +6,6 @@ import time
 PROFILES = {
     "jarvis": ("Jarvis", "Señor, "),
     "friday": ("Friday", ""),
-    "edith": ("Edith", ""),
-    "vision": ("Vision", ""),
 }
 
 ERRORS = {

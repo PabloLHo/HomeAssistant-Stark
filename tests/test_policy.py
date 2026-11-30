@@ -26,9 +26,9 @@ class PolicyTests(unittest.TestCase):
     def test_model_and_timeout_messages(self):
         self.assertEqual(policy.classify(TimeoutError()), 408)
         self.assertEqual(policy.classify(ConnectionError()), 0)
-        self.assertIn("modelo", policy.spoken_failure("edith", 404).lower())
+        self.assertIn("modelo", policy.spoken_failure("friday", 404).lower())
         self.assertIn("saturado", policy.spoken_failure("jarvis", 503).lower())
-        self.assertNotIn("404", policy.spoken_failure("edith", 404))
+        self.assertNotIn("404", policy.spoken_failure("friday", 404))
 
     def test_device_not_found_is_not_a_model_outage(self):
         self.assertEqual(policy.classify(RuntimeError("entity not_found")), -1)

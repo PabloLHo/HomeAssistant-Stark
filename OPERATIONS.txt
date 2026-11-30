@@ -17,17 +17,15 @@ household-experiences.json sin cuentas pendientes y sin modificar permisos nativ
 - Dormitorio (dormitorio; alias: Cuarto, Habitación): preparada para dispositivos en MiniPC
 - Baño (bano; alias: Aseo, Cuarto de baño): preparada para dispositivos en MiniPC
 
-VOZ Y MODELOS IA (5 PIPELINES)
-- Jarvis (ES) [preferido]: conversation.stark_jarvis -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.piper (es_ES-jarvis-medium) | prefer_local_intents: true
-- Friday (ES): conversation.stark_friday -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.google_ai_tts (es-ES, aoede) | prefer_local_intents: true
-- Edith (ES): conversation.stark_edith -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.google_ai_tts (es-ES, kore) | prefer_local_intents: true
-- Vision (ES): conversation.stark_vision -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es) | TTS: tts.piper (es_ES-davefx-medium) | prefer_local_intents: true
+VOZ Y MODELOS IA (3 PIPELINES)
+- Jarvis (ES) [preferido]: conversation.stark_jarvis -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es, base-int8, beam_size 1) | TTS: tts.piper (es_ES-jarvis-medium) | prefer_local_intents: true
+- Friday (ES): conversation.stark_friday -> models/gemini-3.1-flash-lite | STT: stt.faster_whisper (es, base-int8, beam_size 1) | TTS: tts.google_ai_tts (es-ES, aoede -> migrar a Piper local) | prefer_local_intents: true
 - Asistente local completo: conversation.home_assistant | STT: stt.speech_to_phrase (es) | TTS: tts.piper (es_ES-jarvis-medium) | 100% local
-Add-ons de voz activos: Whisper 3.6.1 (language: es, vad_clip: true), Piper 2.5.4,
+Add-ons de voz activos (watchdog activo): Whisper 3.6.1 (base-int8, language: es, beam_size: 1, vad_clip: true), Piper 2.5.4 (default es_ES-davefx-medium),
 Speech-to-Phrase 1.4.5 (integrado por Wyoming en core-speech-to-phrase:10300), openWakeWord 2.1.1 (threshold: 0.5).
 
 RESILIENCIA STARK ASSIST
-- custom_components/stark_assist envuelve los 4 perfiles Gemini con circuit breaker por código HTTP,
+- custom_components/stark_assist envuelve los 2 perfiles Gemini (Jarvis y Friday) con circuit breaker por código HTTP,
   timeout configurable, probe read-only de metadatos (check_engine), reset_engine y self_test (solo admin).
 - Diferencia explícitamente modo sólo local manual (stark_forzar_local = on) de un corte temporal de la nube.
 - Nunca reintenta automáticamente una petición fallida que pudiera haber ejecutado acciones.

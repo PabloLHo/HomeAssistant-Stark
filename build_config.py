@@ -176,7 +176,7 @@ SCRIPTS["stark_reconciliar_tablet"] = {"alias": "Stark · Control central de la 
         "sleep_after": "{{ states('input_number.stark_apagado_pantalla') | int(0) }}",
         "night_brightness": "{{ states('input_number.stark_brillo_noche') | int(18) }}",
         "idle_brightness": "{{ states('input_number.stark_brillo_reposo') | int(12) }}",
-        "ai": "{{ states('" + IA + "') if states('" + IA + "') in ['jarvis','friday','edith','vision'] else 'jarvis' }}",
+        "ai": "{{ states('" + IA + "') if states('" + IA + "') in ['jarvis','friday'] else 'jarvis' }}",
     }},
     {"variables": {
         "speaking": "{{ voice in ['listening','processing','responding'] }}",
@@ -572,17 +572,17 @@ AUTOMATIONS.append({
     "alias": "Stark · Sincronizar asistente y saludo nativo",
     "mode": "restart",
     "triggers": [
-        {"trigger": "state", "entity_id": IA, "to": ["jarvis", "friday", "edith", "vision"]},
+        {"trigger": "state", "entity_id": IA, "to": ["jarvis", "friday"]},
         {"trigger": "state", "entity_id": "input_boolean.stark_forzar_local", "to": ["on", "off"]},
         {"trigger": "homeassistant", "event": "start"},
         {"trigger": "state", "entity_id": CONNECT, "to": "on"},
         {"trigger": "state", "entity_id": word, "attribute": "options"},
         {"trigger": "state", "entity_id": sound, "attribute": "options"},
     ],
-    "conditions": [condition("{{ states('" + IA + "') in ['jarvis','friday','edith','vision'] }}")],
+    "conditions": [condition("{{ states('" + IA + "') in ['jarvis','friday'] }}")],
     "actions": [
         {"wait_template": "{{ has_value('" + assistant + "') and has_value('" + word + "') }}", "timeout": {"seconds": 30}, "continue_on_timeout": False},
-        {"variables": {"ai": "{{ states('" + IA + "') }}", "assistant_map": {"jarvis": "Jarvis (ES)", "friday": "Friday (ES)", "edith": "Edith (ES)", "vision": "Vision (ES)"}}},
+        {"variables": {"ai": "{{ states('" + IA + "') }}", "assistant_map": {"jarvis": "Jarvis (ES)", "friday": "Friday (ES)"}}},
         {"variables": {
             "assistant_option": "{{ 'Asistente local completo' if is_state('input_boolean.stark_forzar_local','on') else assistant_map[ai] }}",
             "greeting_option": "{% set ns = namespace(value='') %}{% for option in state_attr('" + sound + "','options') or [] %}{% if option | lower | replace(' ','_') | replace('-','_') == 'que_quiere_senor' %}{% set ns.value = option %}{% endif %}{% endfor %}{{ ns.value }}",

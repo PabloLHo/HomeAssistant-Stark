@@ -3,7 +3,7 @@ const HOUSE_TABLET = 'vaca_samsung_smt515_4928';
 const HOUSE_UNKNOWN = new Set(['unknown', 'unavailable', 'none', 'None', '']);
 const houseEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const capFirst = value => value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
-const HOUSE_PROFILES = {jarvis:'Jarvis',friday:'Friday',edith:'Edith',vision:'Vision'};
+const HOUSE_PROFILES = {jarvis:'Jarvis',friday:'Friday'};
 const HOUSE_WEATHER = {'clear-night':'Noche despejada',cloudy:'Nublado',fog:'Niebla',hail:'Granizo',lightning:'Tormenta','lightning-rainy':'Tormenta con lluvia',partlycloudy:'Parcialmente nuboso',pouring:'Lluvia intensa',rainy:'Lluvia',snowy:'Nieve','snowy-rainy':'Aguanieve',sunny:'Soleado',windy:'Ventoso','windy-variant':'Nuboso y ventoso',exceptional:'Condiciones excepcionales'};
 const HOUSE_WEATHER_ICONS = {'clear-night':'weather-night',cloudy:'weather-cloudy',fog:'weather-fog',hail:'weather-hail',lightning:'weather-lightning','lightning-rainy':'weather-lightning-rainy',partlycloudy:'weather-partly-cloudy',pouring:'weather-pouring',rainy:'weather-rainy',snowy:'weather-snowy','snowy-rainy':'weather-snowy-rainy',sunny:'weather-sunny',windy:'weather-windy','windy-variant':'weather-windy-variant'};
 const HOUSE_SENSOR_CLASSES = new Set(['temperature','humidity','illuminance','power','energy','carbon_dioxide','carbon_monoxide','pm25','volatile_organic_compounds']);
@@ -2077,7 +2077,7 @@ class HouseholdPanel extends HTMLElement {
     .modal-sheet{width:min(520px,100%);max-height:86dvh;overflow:auto;background:#0d1928;border:1px solid var(--line-hi);border-radius:15px;padding:18px}
     .modal-head{justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
     .modal-body{display:flex;flex-direction:column;gap:14px}.modal-group{display:flex;flex-direction:column}
-    .assistant-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .assistant-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .assistant-local{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .wifi-box{display:grid;gap:8px;padding:12px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line)}.wifi-box span{display:block;font-size:11px;color:var(--muted)}.wifi-box strong{font-size:17px}
     .summary-text{font-size:14.5px;color:var(--ink);line-height:1.55}

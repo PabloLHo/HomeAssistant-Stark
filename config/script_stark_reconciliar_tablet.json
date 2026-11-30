@@ -37,7 +37,7 @@
         "sleep_after": "{{ states('input_number.stark_apagado_pantalla') | int(0) }}",
         "night_brightness": "{{ states('input_number.stark_brillo_noche') | int(18) }}",
         "idle_brightness": "{{ states('input_number.stark_brillo_reposo') | int(12) }}",
-        "ai": "{{ states('input_select.ia_activa_tablet') if states('input_select.ia_activa_tablet') in ['jarvis','friday','edith','vision'] else 'jarvis' }}"
+        "ai": "{{ states('input_select.ia_activa_tablet') if states('input_select.ia_activa_tablet') in ['jarvis','friday'] else 'jarvis' }}"
       }
     },
     {
