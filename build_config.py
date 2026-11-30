@@ -264,18 +264,35 @@ SCRIPTS["stark_mostrar_hud"] = {
 }
 SCRIPTS["stark_activar_voz"] = {
     "alias": "Stark · Activar voz en la tablet",
-    "description": "Muestra el holograma, saluda diciendo «¿Qué quería, señor?» y queda escuchando una orden",
+    "description": "Muestra el holograma, reproduce un saludo pregrabado de la IA activa y queda escuchando una orden",
     "icon": "mdi:microphone",
     "mode": "single",
     "max_exceeded": "silent",
     "sequence": [
         condition(PANEL_CAN_SPEAK),
         condition("{{ states('" + SAT + "') not in ['listening','processing','responding'] }}"),
+        {"variables": {
+            "ai": "{{ states('" + IA + "') if states('" + IA + "') in ['jarvis','friday'] else 'jarvis' }}",
+            "saludos": {
+                "jarvis": [
+                    "media-source://media_source/local/stark_saludos/jarvis_que_queria_senor.mp3",
+                    "media-source://media_source/local/stark_saludos/jarvis_digame_senor.mp3",
+                    "media-source://media_source/local/stark_saludos/jarvis_a_su_servicio.mp3",
+                    "media-source://media_source/local/stark_saludos/jarvis_le_escucho.mp3",
+                ],
+                "friday": [
+                    "media-source://media_source/local/stark_saludos/friday_que_necesitas.mp3",
+                    "media-source://media_source/local/stark_saludos/friday_dime_pablo.mp3",
+                    "media-source://media_source/local/stark_saludos/friday_aqui_estoy.mp3",
+                    "media-source://media_source/local/stark_saludos/friday_en_que_te_ayudo.mp3",
+                ],
+            },
+        }},
         iff("{{ is_state('" + HOUSE_MODE + "','Fuera') }}", [service("timer.start", "timer.stark_pantalla_activa", {"duration": 120})]),
         service("input_boolean.turn_on", "input_boolean.stark_hud_manual"),
         service("script.stark_reconciliar_tablet"),
         service("assist_satellite.start_conversation", SAT, {
-            "start_message": "¿Qué quería, señor?",
+            "start_media_id": "{{ saludos[ai] | random }}",
             "preannounce": False,
         }, continue_on_error=True),
         {"delay": {"seconds": 3}},
@@ -283,6 +300,67 @@ SCRIPTS["stark_activar_voz"] = {
             service("input_boolean.turn_off", "input_boolean.stark_hud_manual"),
             service("script.stark_reconciliar_tablet"),
         ]),
+    ],
+}
+SCRIPTS["stark_cambiar_asistente"] = {
+    "alias": "Stark · Cambiar asistente",
+    "description": "Cambia entre Jarvis y Friday y, cuando el cambio llega por voz en la tablet, cede el paso con saludo y escucha activa",
+    "icon": "mdi:account-switch-outline",
+    "mode": "restart",
+    "fields": {
+        "asistente": {
+            "name": "Asistente",
+            "description": "Asistente de destino (jarvis o friday)",
+            "required": True,
+            "selector": {"select": {"options": ["jarvis", "friday"]}},
+        },
+        "abrir_conversacion": {
+            "name": "Abrir escucha tras el cambio",
+            "description": "Reproduce saludo del nuevo asistente y abre el micrófono en la tablet",
+            "default": True,
+            "selector": {"boolean": {}},
+        },
+        "esperar_turno": {
+            "name": "Esperar fin del turno actual",
+            "description": "Espera a que el asistente actual termine de hablar antes de cambiar el pipeline de VACA",
+            "default": False,
+            "selector": {"boolean": {}},
+        },
+    },
+    "sequence": [
+        {"variables": {
+            "target": (
+                "{% set raw = asistente | default('') | string | lower | trim %}"
+                "{{ 'friday' if raw in ['friday', 'fraidei', 'fraydei'] else 'jarvis' if raw in ['jarvis', 'yarvis', 'jarbis'] else '' }}"
+            ),
+            "sat_busy": "{{ states('" + SAT + "') in ['listening','processing','responding'] }}",
+            "wait_turn": "{{ esperar_turno | default(false) | bool }}",
+            "open_mic": "{{ abrir_conversacion | default(true) | bool }}",
+        }},
+        condition("{{ target in ['jarvis','friday'] }}"),
+        {"variables": {
+            "expected_assistant": "{{ 'Asistente local completo' if is_state('input_boolean.stark_forzar_local','on') else ('Friday (ES)' if target == 'friday' else 'Jarvis (ES)') }}",
+        }},
+        iff("{{ wait_turn and sat_busy }}", [
+            iff("{{ open_mic }}", [service("input_boolean.turn_on", "input_boolean.stark_hud_manual")]),
+            {"wait_template": "{{ is_state('" + SAT + "','idle') }}", "timeout": {"seconds": 15}, "continue_on_timeout": True},
+            {"delay": {"milliseconds": 400}},
+        ]),
+        iff("{{ states('" + IA + "') != target }}", [
+            service("input_select.select_option", IA, {"option": "{{ target }}"}),
+        ]),
+        iff("{{ is_state('" + CONNECT + "','on') }}", [
+            {"wait_template": "{{ states('select." + P + "_assistant') == expected_assistant }}", "timeout": {"seconds": 8}, "continue_on_timeout": True},
+            {"delay": {"milliseconds": 350}},
+        ]),
+        iff(
+            f"{{{{ open_mic and (sat_busy or not wait_turn) and {MIC_READY} and is_state('{MUTE}', 'off') and not {PRIVACY_LOCKED} and is_state('{SAT}', 'idle') }}}}",
+            [service("script.stark_activar_voz")],
+            [iff("{{ wait_turn and sat_busy and open_mic }}", [
+                service("input_boolean.turn_off", "input_boolean.stark_hud_manual"),
+                service("script.stark_reconciliar_tablet"),
+            ])],
+        ),
     ],
 }
 SCRIPTS["stark_pausar_microfono"] = {
@@ -586,7 +664,7 @@ AUTOMATIONS.append({
         {"variables": {
             "assistant_option": "{{ 'Asistente local completo' if is_state('input_boolean.stark_forzar_local','on') else assistant_map[ai] }}",
             "wake_word_option": "{% set ns = namespace(jarvis='', friday='') %}{% for option in state_attr('" + word + "','options') or [] %}{% set norm = option | lower | replace(' ','_') | replace('-','_') %}{% if norm == 'hey_jarvis' %}{% set ns.jarvis = option %}{% elif norm == 'hey_friday' %}{% set ns.friday = option %}{% endif %}{% endfor %}{{ ns.friday if ai == 'friday' and ns.friday != '' else ns.jarvis }}",
-            "greeting_option": "{% set ns = namespace(value='') %}{% for option in state_attr('" + sound + "','options') or [] %}{% if option | lower | replace(' ','_') | replace('-','_') == 'que_quiere_senor' %}{% set ns.value = option %}{% endif %}{% endfor %}{{ ns.value }}",
+            "greeting_option": "{% set ns = namespace(jarvis='', friday='', fallback='') %}{% for option in state_attr('" + sound + "','options') or [] %}{% set norm = option | lower | replace(' ','_') | replace('-','_') %}{% if norm == 'jarvis_que_queria_senor' %}{% set ns.jarvis = option %}{% elif norm == 'friday_que_necesitas' %}{% set ns.friday = option %}{% elif norm == 'friday_dime_pablo' and ns.friday == '' %}{% set ns.friday = option %}{% elif norm == 'que_quiere_senor' %}{% set ns.fallback = option %}{% endif %}{% endfor %}{{ (ns.friday if ai == 'friday' else ns.jarvis) or ns.fallback }}",
         }},
         condition("{{ assistant_option in (state_attr('" + assistant + "','options') or []) }}"),
         iff("{{ states('" + assistant + "') != assistant_option }}", [service("select.select_option", assistant, {"option": "{{ assistant_option }}"})]),
@@ -771,6 +849,28 @@ AUTOMATIONS.append({
         {"trigger": "conversation", "command": ["resumen del hogar", "dame el resumen del día"], "id": "resumen"},
         {"trigger": "conversation", "command": ["pon diez minutos", "pon un temporizador de diez minutos", "activa el temporizador rápido"], "id": "reloj"},
         {"trigger": "conversation", "command": ["qué queda en la lista de la compra", "qué me falta comprar"], "id": "compra"},
+        {
+            "trigger": "conversation",
+            "command": [
+                "[por favor] (pásame|pasame|ponme|conéctame|conectame) con (friday|fraidei|fraydei)",
+                "[por favor] (cambia|cambiar|cámbiame|cambiame|pasa|pasar|pon|poner|activa|activar|llama|llamar) (a|con) (friday|fraidei|fraydei)",
+                "quiero hablar con (friday|fraidei|fraydei)",
+                "hablar con (friday|fraidei|fraydei)",
+                "(hey|hola|oye) (friday|fraidei|fraydei)",
+            ],
+            "id": "cambiar_friday",
+        },
+        {
+            "trigger": "conversation",
+            "command": [
+                "[por favor] (pásame|pasame|ponme|conéctame|conectame) con (jarvis|yarvis|jarbis)",
+                "[por favor] (cambia|cambiar|cámbiame|cambiame|pasa|pasar|pon|poner|activa|activar|llama|llamar) (a|con) (jarvis|yarvis|jarbis)",
+                "quiero hablar con (jarvis|yarvis|jarbis)",
+                "hablar con (jarvis|yarvis|jarbis)",
+                "(hey|hola|oye) (jarvis|yarvis|jarbis)",
+            ],
+            "id": "cambiar_jarvis",
+        },
     ],
     "actions": [{"choose": [
         {"conditions": [condition("{{ trigger.id == 'dia' }}")], "sequence": [
@@ -796,6 +896,26 @@ AUTOMATIONS.append({
                 "{% if pendientes | count > 5 %} y {{ pendientes | count - 5 }} más{% endif %}."
                 "{% else %}No hay nada pendiente en la lista de la compra.{% endif %}"
             )},
+        ]},
+        {"conditions": [condition("{{ trigger.id == 'cambiar_friday' }}")], "sequence": [
+            iff("{{ is_state('" + IA + "','friday') }}", [
+                {"set_conversation_response": "Ya estoy aquí, dime."},
+            ], [
+                service("script.turn_on", "script.stark_cambiar_asistente", {
+                    "variables": {"asistente": "friday", "abrir_conversacion": True, "esperar_turno": True},
+                }),
+                {"set_conversation_response": "Por supuesto, señor. Le paso con Friday."},
+            ]),
+        ]},
+        {"conditions": [condition("{{ trigger.id == 'cambiar_jarvis' }}")], "sequence": [
+            iff("{{ is_state('" + IA + "','jarvis') }}", [
+                {"set_conversation_response": "Ya estoy aquí, señor. Dígame."},
+            ], [
+                service("script.turn_on", "script.stark_cambiar_asistente", {
+                    "variables": {"asistente": "jarvis", "abrir_conversacion": True, "esperar_turno": True},
+                }),
+                {"set_conversation_response": "Hecho, te paso con Jarvis."},
+            ]),
         ]},
     ]}],
 })

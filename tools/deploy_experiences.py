@@ -154,8 +154,8 @@ def main():
             if before != after:
                 file_changes.append((remote, before, after))
         native_targets = [
-            ("script", ["stark_reconciliar_tablet", "stark_mostrar_hud", "stark_activar_voz", "stark_recuperar_vaca"]),
-            ("automation", ["1794825963003", "1794837375366", "1794838145460", "stark_health_guardian", "stark_resolved_alerts"]),
+            ("script", ["stark_reconciliar_tablet", "stark_mostrar_hud", "stark_activar_voz", "stark_cambiar_asistente", "stark_recuperar_vaca"]),
+            ("automation", ["1794825963003", "1794837375366", "1794838145460", "stark_health_guardian", "stark_resolved_alerts", "stark_rutinas_por_voz"]),
         ]
         for kind, keys in native_targets:
             for key in keys:

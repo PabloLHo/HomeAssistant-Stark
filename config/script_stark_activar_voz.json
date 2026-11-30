@@ -1,6 +1,6 @@
 {
   "alias": "Stark · Activar voz en la tablet",
-  "description": "Muestra el holograma, saluda diciendo «¿Qué quería, señor?» y queda escuchando una orden",
+  "description": "Muestra el holograma, reproduce un saludo pregrabado de la IA activa y queda escuchando una orden",
   "icon": "mdi:microphone",
   "mode": "single",
   "max_exceeded": "silent",
@@ -12,6 +12,25 @@
     {
       "condition": "template",
       "value_template": "{{ states('assist_satellite.vaca_samsung_smt515_4928') not in ['listening','processing','responding'] }}"
+    },
+    {
+      "variables": {
+        "ai": "{{ states('input_select.ia_activa_tablet') if states('input_select.ia_activa_tablet') in ['jarvis','friday'] else 'jarvis' }}",
+        "saludos": {
+          "jarvis": [
+            "media-source://media_source/local/stark_saludos/jarvis_que_queria_senor.mp3",
+            "media-source://media_source/local/stark_saludos/jarvis_digame_senor.mp3",
+            "media-source://media_source/local/stark_saludos/jarvis_a_su_servicio.mp3",
+            "media-source://media_source/local/stark_saludos/jarvis_le_escucho.mp3"
+          ],
+          "friday": [
+            "media-source://media_source/local/stark_saludos/friday_que_necesitas.mp3",
+            "media-source://media_source/local/stark_saludos/friday_dime_pablo.mp3",
+            "media-source://media_source/local/stark_saludos/friday_aqui_estoy.mp3",
+            "media-source://media_source/local/stark_saludos/friday_en_que_te_ayudo.mp3"
+          ]
+        }
+      }
     },
     {
       "if": [
@@ -48,7 +67,7 @@
         "entity_id": "assist_satellite.vaca_samsung_smt515_4928"
       },
       "data": {
-        "start_message": "¿Qué quería, señor?",
+        "start_media_id": "{{ saludos[ai] | random }}",
         "preannounce": false
       }
     },

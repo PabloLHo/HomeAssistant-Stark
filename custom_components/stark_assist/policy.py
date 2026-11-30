@@ -8,6 +8,105 @@ PROFILES = {
     "friday": ("Friday", ""),
 }
 
+_ALIASES = {
+    "jarvis": "jarvis",
+    "yarvis": "jarvis",
+    "jarbis": "jarvis",
+    "yárvis": "jarvis",
+    "friday": "friday",
+    "fraidei": "friday",
+    "fraydei": "friday",
+    "fraiday": "friday",
+}
+_NAME_RE = r"(?P<name>friday|fraidei|fraydei|fraiday|jarvis|yarvis|jarbis|y[aá]rvis)"
+_LEAD_RE = r"^(?:(?:oye|hey|hola|eh|disculpa|perdona|por\s+favor|jarvis|yarvis|jarbis|friday|fraidei|fraydei|me\s+puedes|puedes|podr[ií]as|quiero|necesito|prefiero)\b[\s,¿¡]*)*"
+_SWITCH_RE = re.compile(
+    _LEAD_RE
+    + r"(?:p[aá]sa(?:me|r(?:me)?)?|pon(?:me|er(?:me)?)?|con[eé]cta(?:me|r(?:me)?)?|c[aá]mbia(?:me|r(?:me)?)?|activa(?:r)?|llama(?:r)?|habla(?:r)?)"
+    + r"\s+(?:con|a)\s+"
+    + _NAME_RE
+    + r"\b(?P<tail>.*)$",
+    re.IGNORECASE,
+)
+_TELL_RE = re.compile(
+    r"^(?:(?:oye|hey|hola|eh|por\s+favor|jarvis|yarvis|friday|fraidei)\b[\s,¿¡]*)*"
+    + r"(?:dile|preg[uú]ntale|p[ií]dele)\s+a\s+"
+    + _NAME_RE
+    + r"\s+(?:que\s+)?(?P<rest>.+)$",
+    re.IGNORECASE,
+)
+_ADDRESS_RE = re.compile(
+    r"^(?:(?:oye|hey|hola|eh)\s+)?"
+    + _NAME_RE
+    + r"(?:(?P<sep>[\s,!?.:]+)(?P<rest>.*))?$",
+    re.IGNORECASE,
+)
+_FILLER_TAIL_RE = re.compile(
+    r"^(?:[\s,?.!¡¿]*)(?:por\s+favor|un\s+momento|ahora(?:\s+mismo)?|gracias|ya|enseguida|en\s+seguida|un\s+segundo|para\s+hablar(?:\s+con\s+(?:ella|[eé]l))?)[\s,?.!¡¿]*$",
+    re.IGNORECASE,
+)
+_CONTINUATION_PREFIX_RE = re.compile(
+    r"^(?:[\s,:;-]+|y\s+(?:dile|preg[uú]ntale|p[ií]dele)\s+(?:que\s+)?|y\s+|para\s+preguntarle\s+(?:si\s+)?|para\s+pedirle\s+(?:que\s+)?|para\s+que\s+|que\s+)+",
+    re.IGNORECASE,
+)
+
+
+def _normalize_profile(raw):
+    return _ALIASES.get(str(raw or "").strip().lower())
+
+
+def detect_handoff(current_profile, text):
+    """Detect explicit voice handoff or direct delegation to Jarvis/Friday.
+
+    Returns (target_profile, remainder_text) or None when no handoff is requested.
+    """
+    cleaned = " ".join(str(text or "").strip().split()).lstrip("¿¡ ")
+    if not cleaned:
+        return None
+
+    match = _TELL_RE.match(cleaned)
+    if match:
+        target = _normalize_profile(match.group("name"))
+        rest = match.group("rest").strip(" ,.;:¡¿")
+        if target and target != current_profile and rest:
+            return target, rest
+
+    match = _SWITCH_RE.match(cleaned)
+    if match:
+        target = _normalize_profile(match.group("name"))
+        if target:
+            tail = match.group("tail").strip()
+            if not tail or _FILLER_TAIL_RE.match(tail):
+                return target, ""
+            remainder = _CONTINUATION_PREFIX_RE.sub("", tail).strip(" ,.;:¡¿")
+            if not remainder or _FILLER_TAIL_RE.match(remainder):
+                return target, ""
+            if target != current_profile:
+                return target, remainder
+
+    match = _ADDRESS_RE.match(cleaned)
+    if match:
+        target = _normalize_profile(match.group("name"))
+        if target and target != current_profile:
+            rest = (match.group("rest") or "").strip(" ,.;:¡¿")
+            if not rest or _FILLER_TAIL_RE.match(rest):
+                return target, ""
+            return target, rest
+
+    return None
+
+
+def handoff_speech(current_profile, target_profile):
+    """Return a concise in-character handoff acknowledgement."""
+    if target_profile == current_profile:
+        return "Ya estoy aquí, señor. Dígame." if current_profile == "jarvis" else "Ya estoy aquí, dime."
+    if current_profile == "jarvis" and target_profile == "friday":
+        return "Por supuesto, señor. Le paso con Friday."
+    if current_profile == "friday" and target_profile == "jarvis":
+        return "Hecho, te paso con Jarvis."
+    target_name = PROFILES.get(target_profile, (target_profile.title(), ""))[0]
+    return f"Cambiando a {target_name}."
+
 ERRORS = {
     400: ("peticion_invalida", "No he podido procesar esa consulta. Prueba a formularla de otra manera.", 15),
     401: ("credenciales_invalidas", "El servicio de IA no ha aceptado las credenciales. Las órdenes domésticas locales siguen disponibles.", 300),

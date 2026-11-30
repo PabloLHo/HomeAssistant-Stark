@@ -1263,7 +1263,7 @@ class HouseholdPanel extends HTMLElement {
     const powerVal = snap.power.value != null ? `${Math.round(snap.power.value).toLocaleString('es-ES')} W` : '— W';
     const energyVal = snap.energy.value != null ? `${this.formatNumber(snap.energy.value, ' kWh')}` : '— kWh';
     return `<div class="subview-stack ${experience}">
-      <section class="kpi-strip subview-kpi">
+      <section class="kpi-strip subview-kpi ${experience}">
         <div class="kpi-cell"><div class="kpi-static"><span class="kpi-label">${this.icon('flash-outline')}Potencia</span><strong class="kpi-value">${houseEscape(powerVal)}</strong><small class="kpi-sub">Consumo actual</small></div></div>
         <div class="kpi-cell"><div class="kpi-static"><span class="kpi-label">${this.icon('lightning-bolt-outline')}Consumo</span><strong class="kpi-value">${houseEscape(energyVal)}</strong><small class="kpi-sub">Acumulado</small></div></div>
         <div class="kpi-cell ${snap.plugsOn.length ? 'is-warm' : ''}"><div class="kpi-static"><span class="kpi-label">${this.icon('power-plug')}Enchufes</span><strong class="kpi-value">${snap.plugsOn.length} / ${snap.plugs.length}</strong><small class="kpi-sub">Encendidos</small></div></div>
@@ -1306,7 +1306,7 @@ class HouseholdPanel extends HTMLElement {
         <div class="routine-options">${routines.map(([label, action, value, icon]) => this.button(label, action, value, icon)).join('')}</div>
       </section>
       <section class="surface-card"><div class="card-head"><h2>Temporizador y ambiente</h2>${this.icon('timer-outline')}</div>
-        <div class="ops-actions">${[5, 10, 15, 30].map(m => this.button(`${m} min`,'timer-quick',String(m),'timer-plus-outline',{class:'quiet-btn'})).join('')}</div>
+        <div class="timer-quick-grid">${[5, 10, 15, 30].map(m => this.button(`${m} min`,'timer-quick',String(m),'timer-plus-outline',{class:'quiet-btn'})).join('')}</div>
         ${rhythmOpts.length ? `<div class="rhythm-inline-block"><span class="micro-label">Ambiente de la casa</span><div class="segments">${rhythmOpts.map(o => this.button(o,'rhythm',o,'',{selected:rhythmCur === o})).join('')}</div></div>` : ''}
       </section>
     </div>`;
@@ -1587,7 +1587,7 @@ class HouseholdPanel extends HTMLElement {
         </div>
       </section>
     </div>
-    <section class="surface-card">
+    <section class="surface-card accordion-card">
       <details class="rhythm" data-detail="daily-tuning">
         <summary><span>${this.icon('tune-variant')}Ajustes diarios de brillo, volumen y horario</span>${this.icon('chevron-down')}</summary>
         ${settingsGrid}
@@ -1643,7 +1643,7 @@ class HouseholdPanel extends HTMLElement {
     </section>`;
   }
   devicesScreen(snap) {
-    return `<section class="admin-links section-gap">
+    return `<section class="admin-links overview-links section-gap">
       ${this.pageLink('Integraciones','/config/integrations/dashboard','puzzle-outline','Conectar servicios y dispositivos')}
       ${this.pageLink('Dispositivos','/config/devices/dashboard','devices','Asignar equipos a estancias')}
       ${this.pageLink('Áreas','/config/areas/dashboard','floor-plan','Organizar estancias y plantas')}
@@ -1664,14 +1664,14 @@ class HouseholdPanel extends HTMLElement {
           ['Próxima copia automática', this.date(this.value('sensor.backup_next_scheduled_automatic_backup',''))],
           ['Última copia verificada en el PC', this.date(this.value('input_datetime.stark_ultima_copia_externa',''))],
         ])}
-        ${this.routeAllowed('/config/backup') ? this.button('Abrir copias','navigate','/config/backup','arrow-right',{class:'text-link'}) : ''}
+        ${this.routeAllowed('/config/backup') ? this.button('Abrir copias','navigate','/config/backup','arrow-right',{class:'text-link card-footer-link'}) : ''}
       </section>
       <section class="surface-card"><div class="card-head"><h2>Actualizaciones pendientes</h2><span class="subtle">${updates.length}</span></div>
         ${updates.length ? this.adminReadouts(updates.map(state => [
           state.attributes.friendly_name || state.entity_id,
           [state.attributes.installed_version,state.attributes.latest_version].filter(Boolean).join(' → ') || 'Versión sin informar',
         ])) : '<p class="subtle">No hay actualizaciones pendientes.</p>'}
-        ${this.routeAllowed('/config/updates') ? this.button('Abrir actualizaciones','navigate','/config/updates','arrow-right',{class:'text-link'}) : ''}
+        ${this.routeAllowed('/config/updates') ? this.button('Abrir actualizaciones','navigate','/config/updates','arrow-right',{class:'text-link card-footer-link'}) : ''}
       </section>
     </div>
     <section class="admin-links">
@@ -2064,8 +2064,10 @@ class HouseholdPanel extends HTMLElement {
 
     /* SUBVIEWS & SHARED CARDS */
     .surface-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px}
+    .surface-card.accordion-card{padding:8px 15px}
     .card-head{justify-content:space-between;gap:10px;margin-bottom:12px}
     .card-head>ha-icon{color:var(--muted);--mdc-icon-size:19px}
+    .card-footer-link{margin-top:10px}
     .subview-container{max-width:1120px;margin:auto}
     .subview-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
     .subview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -2079,6 +2081,7 @@ class HouseholdPanel extends HTMLElement {
     .comfort-hit{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:10px 4px;min-height:42px}
     .comfort-hit:hover{background:rgba(148,179,206,.05)}
     .comfort-row:first-child{border-top:0;padding-top:2px}
+    .comfort-row:last-child{padding-bottom:2px}
     .comfort-row>span{display:inline-flex;align-items:center;gap:8px}
     .comfort-row ha-icon{--mdc-icon-size:17px;color:var(--accent)}
     .comfort-vals{gap:10px}.comfort-vals small{color:var(--muted);font-size:12px}
@@ -2088,7 +2091,8 @@ class HouseholdPanel extends HTMLElement {
     .mobile-intro-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
     .mobile-top-row .mode-inline{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
     .room-list-row{width:100%;justify-content:flex-start;text-align:left;padding:11px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
-    .room-list-row:first-child{border-top:0}
+    .room-list-row:first-child{border-top:0;padding-top:4px}
+    .room-list-row:last-child{padding-bottom:4px}
     .room-list-row:hover{background:rgba(148,179,206,.05)}
     .room-list-row>ha-icon:first-child{color:var(--accent);--mdc-icon-size:20px}
     .room-list-row.is-warm>ha-icon:first-child{color:var(--warm)}
@@ -2125,6 +2129,7 @@ class HouseholdPanel extends HTMLElement {
     .sensor{display:grid;grid-template-columns:20px 1fr;text-align:left;justify-content:start;gap:6px;min-height:66px;padding:10px}
     .sensor>ha-icon{color:var(--accent)}.sensor>span{font-size:11px;color:var(--muted)}.sensor>strong{grid-column:2;font-size:17px;font-weight:500}
     .routine-options{display:grid;gap:8px}.routine-options button{justify-content:flex-start;min-height:42px}
+    .timer-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
     .rhythm-inline-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.segments{gap:6px}.segments button{flex:1}
     .modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(4,9,16,.74);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px}
     .modal-sheet{width:min(520px,100%);max-height:86dvh;overflow:auto;background:#0d1928;border:1px solid var(--line-hi);border-radius:15px;padding:18px}
@@ -2159,14 +2164,16 @@ class HouseholdPanel extends HTMLElement {
     .admin-ops-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-bottom:12px}
     .admin-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.section-gap{margin-bottom:14px}
     .engine-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
-    .engine-row{display:grid;grid-template-columns:116px auto 1fr;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(7,14,24,.45);border:1px solid var(--line);border-left:2.5px solid var(--ai-main,var(--line));font-size:12px}
+    .engine-row{position:relative;overflow:hidden;display:grid;grid-template-columns:122px auto 1fr;align-items:center;gap:10px;padding:9px 12px 9px 14px;border-radius:9px;background:rgba(7,14,24,.45);border:1px solid var(--line);font-size:12px}
+    .engine-row::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--ai-main,var(--line))}
     .engine-id{display:inline-flex;align-items:center;gap:7px;color:var(--ai-hot,var(--ink));letter-spacing:.04em;font-size:11.5px}
     .engine-row small{text-align:right;color:var(--muted);font-size:11px}
     .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.status i{width:6px;height:6px;border-radius:50%;background:currentColor}.status.good{color:var(--ok)}.status.warning{color:var(--warm)}
-    .diag-list{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.diag-list>div{padding:6px 0;border-bottom:1px solid var(--line)}.diag-list dt{font-size:11px;color:var(--muted)}.diag-list dd{margin:2px 0 0;font-size:12px;color:var(--ink)}
-    .rhythm{border-top:1px solid var(--line);padding-top:4px}.rhythm summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:38px;font-size:13px;list-style:none;color:var(--ink)}.rhythm summary::-webkit-details-marker{display:none}.rhythm summary>span{display:inline-flex;align-items:center;gap:7px}.rhythm[open]{padding-bottom:8px}.panel-details{margin-top:12px}.panel-details .ops-actions{margin-top:10px}
-    .tuning-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-top:8px}.tuning-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}.tuning-field>div{display:flex;align-items:center;gap:6px}.tuning-field input{width:100%;max-width:105px}.tuning-footer{margin-top:12px}
-    .record-list{margin:8px 0 0;padding:0;list-style:none}.record-list>li{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.record-list strong,.record-list small{display:block;overflow-wrap:anywhere}.record-list strong{font-size:13.5px;font-weight:500}.record-list small{font-size:11.5px;color:var(--muted);margin-top:2px}.record-actions{justify-content:flex-end}.empty-records{padding-top:10px}
+    .diag-list{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.diag-list>div{padding:7px 0;border-top:1px solid var(--line)}.diag-list>div:nth-child(-n+2){border-top:0;padding-top:2px}.diag-list dt{font-size:11px;color:var(--muted)}.diag-list dd{margin:2px 0 0;font-size:12px;color:var(--ink)}
+    .rhythm{padding-top:0}.rhythm summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:38px;font-size:13px;list-style:none;color:var(--ink)}.rhythm summary::-webkit-details-marker{display:none}.rhythm summary>span{display:inline-flex;align-items:center;gap:8px}.rhythm summary>ha-icon{color:var(--muted);transition:transform 160ms var(--ease)}.rhythm[open]>summary>ha-icon{transform:rotate(180deg)}.rhythm[open]{padding-bottom:6px}
+    .panel-details{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}.panel-details .diag-list{margin-top:6px}.panel-details .ops-actions{margin-top:12px}
+    .tuning-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-top:10px}.tuning-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}.tuning-field>div{display:flex;align-items:center;gap:6px}.tuning-field input{width:100%;max-width:105px}.tuning-footer{margin-top:12px}
+    .record-list{margin:10px 0 0;padding:0;list-style:none}.record-list>li{display:grid;grid-template-columns:minmax(0,1fr) 112px 176px;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.record-list>li:last-child{padding-bottom:2px}.card-head+.record-list{margin-top:0}.card-head+.record-list>li:first-child{border-top:0;padding-top:2px}.record-list strong,.record-list small{display:block;overflow-wrap:anywhere}.record-list strong{font-size:13.5px;font-weight:500}.record-list small{font-size:11.5px;color:var(--muted);margin-top:2px}.record-actions{justify-content:flex-end}.empty-records{padding-top:10px}
     .admin-return{display:none}.admin-return.from-mobile{display:block;margin-bottom:8px}.admin-intro:has(ha-menu-button){flex-direction:row;align-items:center}
     .restricted{padding:28px 0}.restricted p{margin-top:12px}.notice{border:1px solid var(--accent);background:var(--surface-2);border-radius:10px;padding:9px 13px;font-size:12.5px;margin-top:8px}.screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     .ops-actions{gap:7px;flex-wrap:wrap}
@@ -2187,8 +2194,8 @@ class HouseholdPanel extends HTMLElement {
       .topbar{flex-wrap:wrap}
     }
     @media(max-width:870px){.admin-return{display:block;margin-bottom:8px}}
-    @media(max-width:720px){.page{padding:12px 12px 18px}.subview-grid{grid-template-columns:1fr}.admin-intro{flex-direction:column;align-items:flex-start}.admin-links{grid-template-columns:1fr}.diag-list{grid-template-columns:1fr}.assistant-options{grid-template-columns:1fr 1fr}}
-    @media(max-width:600px){.home-pulse-card{grid-template-columns:1fr}.pulse-col+.pulse-col{border-left:0;border-top:1px solid var(--line)}.record-list>li{grid-template-columns:minmax(0,1fr) auto;gap:8px}.record-actions{grid-column:1/-1;justify-content:flex-start}.engine-row{grid-template-columns:minmax(62px,auto) 1fr}.engine-row small{grid-column:1/-1;text-align:left}}
+    @media(max-width:720px){.page{padding:12px 12px 18px}.subview-grid{grid-template-columns:1fr}.admin-intro{flex-direction:column;align-items:flex-start}.admin-links{grid-template-columns:1fr}.diag-list{grid-template-columns:1fr}.diag-list>div:nth-child(2){border-top:1px solid var(--line);padding-top:7px}.assistant-options{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){.home-pulse-card{grid-template-columns:1fr}.pulse-col+.pulse-col{border-left:0;border-top:1px solid var(--line)}.timer-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.record-list>li{grid-template-columns:minmax(0,1fr) auto;gap:8px}.record-actions{grid-column:1/-1;justify-content:flex-start}.engine-row{grid-template-columns:minmax(62px,auto) 1fr}.engine-row small{grid-column:1/-1;text-align:left}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
   `; }
 }

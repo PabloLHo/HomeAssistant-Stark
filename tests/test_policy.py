@@ -44,6 +44,27 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(state.last_error_code, 503)
         self.assertEqual(state.latency, 1.232)
 
+    def test_detect_handoff_pure_and_inline_phrases(self):
+        self.assertEqual(policy.detect_handoff("jarvis", "pásame con Friday"), ("friday", ""))
+        self.assertEqual(policy.detect_handoff("jarvis", "¿Me puedes pasar con Friday por favor?"), ("friday", ""))
+        self.assertEqual(policy.detect_handoff("jarvis", "Hey Friday"), ("friday", ""))
+        self.assertEqual(policy.detect_handoff("jarvis", "cambia a fraidei ahora"), ("friday", ""))
+        self.assertEqual(policy.detect_handoff("friday", "ponme con Jarvis por favor"), ("jarvis", ""))
+        self.assertEqual(policy.detect_handoff("jarvis", "pásame con Jarvis"), ("jarvis", ""))
+        self.assertEqual(policy.detect_handoff("jarvis", "Friday, qué tiempo hace hoy"), ("friday", "qué tiempo hace hoy"))
+        self.assertEqual(policy.detect_handoff("jarvis", "dile a Friday que ponga un temporizador"), ("friday", "ponga un temporizador"))
+        self.assertEqual(policy.detect_handoff("friday", "pásame con Jarvis y pregúntale la hora"), ("jarvis", "la hora"))
+
+    def test_detect_handoff_ignores_normal_mentions(self):
+        for text in [
+            "¿Quién es mejor, tú o Friday?",
+            "¿Qué tiempo hace el viernes?",
+            "Jarvis, enciende la luz del salón",
+            "Me gusta cómo hablas",
+        ]:
+            with self.subTest(text=text):
+                self.assertIsNone(policy.detect_handoff("jarvis", text))
+
 
 if __name__ == "__main__":
     unittest.main()

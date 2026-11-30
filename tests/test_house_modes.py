@@ -226,6 +226,58 @@ class HouseModeTests(unittest.TestCase):
                 trigger = SimpleNamespace(id="gesto", from_state=before, to_state=after)
                 self.assertEqual(self.d.render(resume, trigger=trigger), expected)
 
+    def test_mic_button_uses_prerecorded_greetings_per_active_ai(self):
+        seq = load("script_stark_activar_voz")["sequence"]
+        var_step = next(step["variables"] for step in seq if "variables" in step)
+        conv_step = next(step for step in seq if step.get("action") == "assist_satellite.start_conversation")
+        self.assertIn("start_media_id", conv_step["data"])
+        self.assertNotIn("start_message", conv_step["data"])
+        for ai, prefix in (("jarvis", "jarvis_"), ("friday", "friday_"), ("unknown", "jarvis_")):
+            self.d.values["input_select.ia_activa_tablet"] = ai
+            resolved_ai = self.d.render(var_step["ai"])
+            clips = var_step["saludos"][resolved_ai]
+            self.assertGreaterEqual(len(clips), 4)
+            chosen = self.d.render(conv_step["data"]["start_media_id"], ai=resolved_ai, saludos=var_step["saludos"])
+            self.assertIn(chosen, clips)
+            self.assertTrue(chosen.startswith("media-source://media_source/local/stark_saludos/" + prefix))
+
+    def test_wake_word_sound_syncs_per_active_ai_with_fallback(self):
+        sound_entity = f"select.{TABLET}_wake_word_sound"
+        tpl = load("automation_1794838145460")["actions"][2]["variables"]["greeting_option"]
+        self.d.attributes[sound_entity] = {"options": ["None", "Que Quiere Senor", "Jarvis Que Queria Senor", "Friday Que Necesitas", "Friday Dime Pablo"]}
+        self.assertEqual(self.d.render(tpl, ai="jarvis"), "Jarvis Que Queria Senor")
+        self.assertEqual(self.d.render(tpl, ai="friday"), "Friday Que Necesitas")
+        self.d.attributes[sound_entity] = {"options": ["None", "Que Quiere Senor"]}
+        self.assertEqual(self.d.render(tpl, ai="jarvis"), "Que Quiere Senor")
+        self.assertEqual(self.d.render(tpl, ai="friday"), "Que Quiere Senor")
+
+    def test_assistant_handoff_script_resolves_targets_and_guards_mic(self):
+        seq = load("script_stark_cambiar_asistente")["sequence"]
+        vars_step = seq[0]["variables"]
+        expected_step = seq[2]["variables"]
+        open_cond = seq[6]["if"][0]["value_template"]
+        self.assertEqual(self.d.render(vars_step["target"], asistente="Friday"), "friday")
+        self.assertEqual(self.d.render(vars_step["target"], asistente="fraidei"), "friday")
+        self.assertEqual(self.d.render(vars_step["target"], asistente="Jarvis"), "jarvis")
+        self.assertEqual(self.d.render(vars_step["target"], asistente="otro"), "")
+        self.d.values["input_boolean.stark_forzar_local"] = "off"
+        self.assertEqual(self.d.render(expected_step["expected_assistant"], target="friday"), "Friday (ES)")
+        self.assertEqual(self.d.render(expected_step["expected_assistant"], target="jarvis"), "Jarvis (ES)")
+        self.d.values["input_boolean.stark_forzar_local"] = "on"
+        self.assertEqual(self.d.render(expected_step["expected_assistant"], target="friday"), "Asistente local completo")
+        # Voice request from tablet opens mic once idle; remote text request while tablet is idle does not wake tablet mic.
+        self.d.values.update({
+            f"binary_sensor.{TABLET}_connected": "on",
+            f"switch.{TABLET}_mute": "off",
+            "input_boolean.stark_modo_privacidad": "off",
+            "input_text.stark_privacidad_previa": "",
+            f"assist_satellite.{TABLET}": "idle",
+        })
+        self.assertTrue(self.d.render(open_cond, open_mic=True, sat_busy=True, wait_turn=True))
+        self.assertFalse(self.d.render(open_cond, open_mic=True, sat_busy=False, wait_turn=True))
+        self.assertTrue(self.d.render(open_cond, open_mic=True, sat_busy=False, wait_turn=False))
+        self.assertFalse(self.d.render(open_cond, open_mic=False, sat_busy=True, wait_turn=True))
+
 
 if __name__ == "__main__":
     unittest.main()

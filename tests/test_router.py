@@ -64,7 +64,7 @@ policy = importlib.import_module("stark_router_test.policy")
 
 class Coordinator:
     def __init__(self):
-        self.engines = {"jarvis": policy.EngineState()}
+        self.engines = {"jarvis": policy.EngineState(), "friday": policy.EngineState()}
         self.semaphore = asyncio.Semaphore(2)
     def failed(self, profile, error):
         code = policy.classify(error)
@@ -135,6 +135,47 @@ class RouterTests(unittest.IsolatedAsyncioTestCase):
             await self.agent.async_process(Input())
         self.assertEqual(provider.calls, 1)
         self.assertEqual(self.coordinator.engines["jarvis"].failures, 0)
+
+    async def test_pure_handoff_switches_assistant_without_calling_gemini(self):
+        calls = []
+        async def async_call(domain, service, data):
+            calls.append((domain, service, data))
+        self.agent.hass = SimpleNamespace(
+            states=SimpleNamespace(get=lambda key: None, is_state=lambda *args: False),
+            services=SimpleNamespace(async_call=async_call),
+            async_create_task=lambda coro: asyncio.create_task(coro),
+        )
+        jarvis_provider = providers["conversation.google_ai_conversation"] = Provider()
+        result = await self.agent.async_process(Input(text="¿Me puedes pasar con Friday por favor?"))
+        await asyncio.sleep(0)
+        self.assertIn("Friday", result.response.speech)
+        self.assertEqual(jarvis_provider.calls, 0)
+        self.assertEqual(calls, [("script", "turn_on", {
+            "entity_id": "script.stark_cambiar_asistente",
+            "variables": {"asistente": "friday", "abrir_conversacion": True, "esperar_turno": True},
+        })])
+
+    async def test_inline_delegation_routes_to_target_and_schedules_switch(self):
+        calls = []
+        async def async_call(domain, service, data):
+            calls.append((domain, service, data))
+        self.agent.hass = SimpleNamespace(
+            states=SimpleNamespace(get=lambda key: None, is_state=lambda *args: False),
+            services=SimpleNamespace(async_call=async_call),
+            async_create_task=lambda coro: asyncio.create_task(coro),
+        )
+        jarvis_provider = providers["conversation.google_ai_conversation"] = Provider()
+        friday_provider = providers["conversation.gemini_friday"] = Provider()
+        await self.agent.async_process(Input(text="Friday, cuéntame un chiste"))
+        await asyncio.sleep(0)
+        self.assertEqual(jarvis_provider.calls, 0)
+        self.assertEqual(friday_provider.calls, 1)
+        self.assertEqual(friday_provider.last_input.text, "cuéntame un chiste")
+        self.assertEqual(friday_provider.last_input.agent_id, "conversation.gemini_friday")
+        self.assertEqual(calls, [("script", "turn_on", {
+            "entity_id": "script.stark_cambiar_asistente",
+            "variables": {"asistente": "friday", "abrir_conversacion": False, "esperar_turno": True},
+        })])
 
 if __name__ == "__main__":
     unittest.main()

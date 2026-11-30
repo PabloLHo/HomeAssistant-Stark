@@ -44,6 +44,28 @@
         "qué me falta comprar"
       ],
       "id": "compra"
+    },
+    {
+      "trigger": "conversation",
+      "command": [
+        "[por favor] (pásame|pasame|ponme|conéctame|conectame) con (friday|fraidei|fraydei)",
+        "[por favor] (cambia|cambiar|cámbiame|cambiame|pasa|pasar|pon|poner|activa|activar|llama|llamar) (a|con) (friday|fraidei|fraydei)",
+        "quiero hablar con (friday|fraidei|fraydei)",
+        "hablar con (friday|fraidei|fraydei)",
+        "(hey|hola|oye) (friday|fraidei|fraydei)"
+      ],
+      "id": "cambiar_friday"
+    },
+    {
+      "trigger": "conversation",
+      "command": [
+        "[por favor] (pásame|pasame|ponme|conéctame|conectame) con (jarvis|yarvis|jarbis)",
+        "[por favor] (cambia|cambiar|cámbiame|cambiame|pasa|pasar|pon|poner|activa|activar|llama|llamar) (a|con) (jarvis|yarvis|jarbis)",
+        "quiero hablar con (jarvis|yarvis|jarbis)",
+        "hablar con (jarvis|yarvis|jarbis)",
+        "(hey|hola|oye) (jarvis|yarvis|jarbis)"
+      ],
+      "id": "cambiar_jarvis"
     }
   ],
   "actions": [
@@ -140,6 +162,88 @@
             },
             {
               "set_conversation_response": "{% set pendientes = compra.get('todo.lista_de_la_compra', {}).get('items', []) if compra is defined else [] %}{% if compra is not defined %}La lista de la compra no está disponible.{% elif pendientes %}Queda: {{ pendientes[:5] | map(attribute='summary') | join(', ') }}{% if pendientes | count > 5 %} y {{ pendientes | count - 5 }} más{% endif %}.{% else %}No hay nada pendiente en la lista de la compra.{% endif %}"
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'cambiar_friday' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "if": [
+                {
+                  "condition": "template",
+                  "value_template": "{{ is_state('input_select.ia_activa_tablet','friday') }}"
+                }
+              ],
+              "then": [
+                {
+                  "set_conversation_response": "Ya estoy aquí, dime."
+                }
+              ],
+              "else": [
+                {
+                  "action": "script.turn_on",
+                  "target": {
+                    "entity_id": "script.stark_cambiar_asistente"
+                  },
+                  "data": {
+                    "variables": {
+                      "asistente": "friday",
+                      "abrir_conversacion": true,
+                      "esperar_turno": true
+                    }
+                  }
+                },
+                {
+                  "set_conversation_response": "Por supuesto, señor. Le paso con Friday."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.id == 'cambiar_jarvis' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "if": [
+                {
+                  "condition": "template",
+                  "value_template": "{{ is_state('input_select.ia_activa_tablet','jarvis') }}"
+                }
+              ],
+              "then": [
+                {
+                  "set_conversation_response": "Ya estoy aquí, señor. Dígame."
+                }
+              ],
+              "else": [
+                {
+                  "action": "script.turn_on",
+                  "target": {
+                    "entity_id": "script.stark_cambiar_asistente"
+                  },
+                  "data": {
+                    "variables": {
+                      "asistente": "jarvis",
+                      "abrir_conversacion": true,
+                      "esperar_turno": true
+                    }
+                  }
+                },
+                {
+                  "set_conversation_response": "Hecho, te paso con Jarvis."
+                }
+              ]
             }
           ]
         }

@@ -1,0 +1,169 @@
+{
+  "alias": "Stark · Cambiar asistente",
+  "description": "Cambia entre Jarvis y Friday y, cuando el cambio llega por voz en la tablet, cede el paso con saludo y escucha activa",
+  "icon": "mdi:account-switch-outline",
+  "mode": "restart",
+  "fields": {
+    "asistente": {
+      "name": "Asistente",
+      "description": "Asistente de destino (jarvis o friday)",
+      "required": true,
+      "selector": {
+        "select": {
+          "options": [
+            "jarvis",
+            "friday"
+          ]
+        }
+      }
+    },
+    "abrir_conversacion": {
+      "name": "Abrir escucha tras el cambio",
+      "description": "Reproduce saludo del nuevo asistente y abre el micrófono en la tablet",
+      "default": true,
+      "selector": {
+        "boolean": {}
+      }
+    },
+    "esperar_turno": {
+      "name": "Esperar fin del turno actual",
+      "description": "Espera a que el asistente actual termine de hablar antes de cambiar el pipeline de VACA",
+      "default": false,
+      "selector": {
+        "boolean": {}
+      }
+    }
+  },
+  "sequence": [
+    {
+      "variables": {
+        "target": "{% set raw = asistente | default('') | string | lower | trim %}{{ 'friday' if raw in ['friday', 'fraidei', 'fraydei'] else 'jarvis' if raw in ['jarvis', 'yarvis', 'jarbis'] else '' }}",
+        "sat_busy": "{{ states('assist_satellite.vaca_samsung_smt515_4928') in ['listening','processing','responding'] }}",
+        "wait_turn": "{{ esperar_turno | default(false) | bool }}",
+        "open_mic": "{{ abrir_conversacion | default(true) | bool }}"
+      }
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ target in ['jarvis','friday'] }}"
+    },
+    {
+      "variables": {
+        "expected_assistant": "{{ 'Asistente local completo' if is_state('input_boolean.stark_forzar_local','on') else ('Friday (ES)' if target == 'friday' else 'Jarvis (ES)') }}"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ wait_turn and sat_busy }}"
+        }
+      ],
+      "then": [
+        {
+          "if": [
+            {
+              "condition": "template",
+              "value_template": "{{ open_mic }}"
+            }
+          ],
+          "then": [
+            {
+              "action": "input_boolean.turn_on",
+              "target": {
+                "entity_id": "input_boolean.stark_hud_manual"
+              }
+            }
+          ]
+        },
+        {
+          "wait_template": "{{ is_state('assist_satellite.vaca_samsung_smt515_4928','idle') }}",
+          "timeout": {
+            "seconds": 15
+          },
+          "continue_on_timeout": true
+        },
+        {
+          "delay": {
+            "milliseconds": 400
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ states('input_select.ia_activa_tablet') != target }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "input_select.select_option",
+          "target": {
+            "entity_id": "input_select.ia_activa_tablet"
+          },
+          "data": {
+            "option": "{{ target }}"
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ is_state('binary_sensor.vaca_samsung_smt515_4928_connected','on') }}"
+        }
+      ],
+      "then": [
+        {
+          "wait_template": "{{ states('select.vaca_samsung_smt515_4928_assistant') == expected_assistant }}",
+          "timeout": {
+            "seconds": 8
+          },
+          "continue_on_timeout": true
+        },
+        {
+          "delay": {
+            "milliseconds": 350
+          }
+        }
+      ]
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ open_mic and (sat_busy or not wait_turn) and (is_state('binary_sensor.vaca_samsung_smt515_4928_connected', 'on') and states('switch.vaca_samsung_smt515_4928_mute') in ['on', 'off']) and is_state('switch.vaca_samsung_smt515_4928_mute', 'off') and not (is_state('input_boolean.stark_modo_privacidad', 'on') or states('input_text.stark_privacidad_previa') not in ['', 'unknown', 'unavailable']) and is_state('assist_satellite.vaca_samsung_smt515_4928', 'idle') }}"
+        }
+      ],
+      "then": [
+        {
+          "action": "script.stark_activar_voz"
+        }
+      ],
+      "else": [
+        {
+          "if": [
+            {
+              "condition": "template",
+              "value_template": "{{ wait_turn and sat_busy and open_mic }}"
+            }
+          ],
+          "then": [
+            {
+              "action": "input_boolean.turn_off",
+              "target": {
+                "entity_id": "input_boolean.stark_hud_manual"
+              }
+            },
+            {
+              "action": "script.stark_reconciliar_tablet"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
