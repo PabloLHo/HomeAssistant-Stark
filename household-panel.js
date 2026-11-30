@@ -532,7 +532,6 @@ class HouseholdPanel extends HTMLElement {
     if (action==='local') return this.available('input_boolean.stark_forzar_local');
     if (action==='briefing-toggle') return this.available('input_boolean.stark_briefing_matinal');
     if (action==='night-schedule-toggle') return this.available('input_boolean.stark_horario_nocturno');
-    if (action==='wake-word') return this.tabletConnected() && this.available(`select.${HOUSE_TABLET}_wake_word`);
     if (action==='toggle-entity') return (value.startsWith('light.') || value.startsWith('switch.')) && ['on','off'].includes(this.entity(value)?.state);
     if (action==='all-lights-off') return this.householdSnapshot().lightsOn.length > 0;
     if (action==='all-plugs-off') return this.householdSnapshot().plugsOn.length > 0;
@@ -675,7 +674,6 @@ class HouseholdPanel extends HTMLElement {
       else if (action==='local') await this._hass.callService('input_boolean','toggle',{entity_id:'input_boolean.stark_forzar_local'});
       else if (action==='briefing-toggle') await this._hass.callService('input_boolean','toggle',{entity_id:'input_boolean.stark_briefing_matinal'});
       else if (action==='night-schedule-toggle') await this._hass.callService('input_boolean','toggle',{entity_id:'input_boolean.stark_horario_nocturno'});
-      else if (action==='wake-word') await this._hass.callService('select','select_option',{entity_id:`select.${HOUSE_TABLET}_wake_word`,option:value});
       else if (action==='toggle-entity') await this._hass.callService('homeassistant','toggle',{entity_id:value});
       else if (action==='all-lights-off') {
         const ids = this.householdSnapshot().lightsOn.map(l => l.entity_id);
@@ -1365,8 +1363,6 @@ class HouseholdPanel extends HTMLElement {
       body = controls.join('');
     } else if (this.modal.type === 'voice') {
       title = 'Asistente de voz';
-      const wakeWord = this.value(`select.${HOUSE_TABLET}_wake_word`,'Hey Jarvis');
-      const wakeOptions = (this.entity(`select.${HOUSE_TABLET}_wake_word`)?.attributes?.options || []).filter(o => ['Hey Jarvis','Hola Jarvis','Ok Nabu'].includes(o));
       const activeId = this.value('input_select.ia_activa_tablet', 'jarvis');
       const isLocal = this.localAssistant();
       const cards = Object.entries(HOUSE_PROFILES).map(([id, name]) => {
@@ -1384,7 +1380,6 @@ class HouseholdPanel extends HTMLElement {
       }).join('');
       body = `
         <div class="modal-group"><h3>Personalidad</h3><div class="assistant-options">${cards}</div></div>
-        ${wakeOptions.length?`<div class="modal-group"><h3>Palabra de activación</h3><div class="ops-actions">${wakeOptions.map(w=>this.button(w,'wake-word',w,'',{class:'quiet-btn',selected:wakeWord===w})).join('')}</div></div>`:''}
         <div class="modal-group"><div class="assistant-local"><p>${isLocal?'Modo sólo local activado.':'Procesamiento híbrido (local + IA).'}</p>${this.button(isLocal?'Usar perfiles IA':'Usar sólo local','local','','home-lightning-bolt',{class:'quiet-btn'})}</div></div>`;
     } else if (this.modal.type === 'shopping') {
       title = 'Lista de la compra';

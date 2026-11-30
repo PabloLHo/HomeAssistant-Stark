@@ -65,6 +65,7 @@
     {
       "variables": {
         "assistant_option": "{{ 'Asistente local completo' if is_state('input_boolean.stark_forzar_local','on') else assistant_map[ai] }}",
+        "wake_word_option": "{% set ns = namespace(jarvis='', friday='') %}{% for option in state_attr('select.vaca_samsung_smt515_4928_wake_word','options') or [] %}{% set norm = option | lower | replace(' ','_') | replace('-','_') %}{% if norm == 'hey_jarvis' %}{% set ns.jarvis = option %}{% elif norm == 'hey_friday' %}{% set ns.friday = option %}{% endif %}{% endfor %}{{ ns.friday if ai == 'friday' and ns.friday != '' else ns.jarvis }}",
         "greeting_option": "{% set ns = namespace(value='') %}{% for option in state_attr('select.vaca_samsung_smt515_4928_wake_word_sound','options') or [] %}{% if option | lower | replace(' ','_') | replace('-','_') == 'que_quiere_senor' %}{% set ns.value = option %}{% endif %}{% endfor %}{{ ns.value }}"
       }
     },
@@ -102,7 +103,7 @@
       "if": [
         {
           "condition": "template",
-          "value_template": "{{ states('select.vaca_samsung_smt515_4928_wake_word') in ['None','unknown','unavailable'] and 'Hey Jarvis' in (state_attr('select.vaca_samsung_smt515_4928_wake_word','options') or []) }}"
+          "value_template": "{{ wake_word_option != '' and states('select.vaca_samsung_smt515_4928_wake_word') != wake_word_option }}"
         }
       ],
       "then": [
@@ -112,7 +113,7 @@
             "entity_id": "select.vaca_samsung_smt515_4928_wake_word"
           },
           "data": {
-            "option": "Hey Jarvis"
+            "option": "{{ wake_word_option }}"
           }
         }
       ]
