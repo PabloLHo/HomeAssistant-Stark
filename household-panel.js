@@ -4,6 +4,34 @@ const HOUSE_UNKNOWN = new Set(['unknown', 'unavailable', 'none', 'None', '']);
 const houseEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const capFirst = value => value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
 const HOUSE_PROFILES = {jarvis:'Jarvis',friday:'Friday'};
+const HOUSE_AI_META = {
+  jarvis: {
+    code: 'J.A.R.V.I.S.',
+    role: 'Matriz dorada',
+    tone: 'Formal · Sereno',
+  },
+  friday: {
+    code: 'F.R.I.D.A.Y.',
+    role: 'Interfaz táctica',
+    tone: 'Ágil · Directa',
+  },
+};
+function houseAiSvg(id, size = 24) {
+  if (id === 'friday') {
+    return `<svg class="ai-svg ai-svg-friday" width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M9 5H5v4M27 5h4v4M31 27v4h-4M9 31H5v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".82"/>
+      <polygon points="18,6.5 29.5,18 18,29.5 6.5,18" stroke="currentColor" stroke-width="1.25" opacity=".55"/>
+      <path d="M12.5 14.5L18 10l5.5 4.5M12.5 21.5L18 26l5.5-4.5" stroke="var(--ai-hot)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="18,14 22,18 18,22 14,18" fill="var(--ai-hot)"/>
+    </svg>`;
+  }
+  return `<svg class="ai-svg ai-svg-jarvis" width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+    <circle cx="18" cy="18" r="13.5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="14 5 7 5" opacity=".82"/>
+    <circle cx="18" cy="18" r="8.8" stroke="var(--ai-hot)" stroke-width="1.25" stroke-dasharray="11 4" opacity=".9"/>
+    <path d="M18 2.5v3.2M18 30.3v3.2M2.5 18h3.2M30.3 18h3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity=".7"/>
+    <circle cx="18" cy="18" r="3.4" fill="var(--ai-hot)"/>
+  </svg>`;
+}
 const HOUSE_WEATHER = {'clear-night':'Noche despejada',cloudy:'Nublado',fog:'Niebla',hail:'Granizo',lightning:'Tormenta','lightning-rainy':'Tormenta con lluvia',partlycloudy:'Parcialmente nuboso',pouring:'Lluvia intensa',rainy:'Lluvia',snowy:'Nieve','snowy-rainy':'Aguanieve',sunny:'Soleado',windy:'Ventoso','windy-variant':'Nuboso y ventoso',exceptional:'Condiciones excepcionales'};
 const HOUSE_WEATHER_ICONS = {'clear-night':'weather-night',cloudy:'weather-cloudy',fog:'weather-fog',hail:'weather-hail',lightning:'weather-lightning','lightning-rainy':'weather-lightning-rainy',partlycloudy:'weather-partly-cloudy',pouring:'weather-pouring',rainy:'weather-rainy',snowy:'weather-snowy','snowy-rainy':'weather-snowy-rainy',sunny:'weather-sunny',windy:'weather-windy','windy-variant':'weather-windy-variant'};
 const HOUSE_SENSOR_CLASSES = new Set(['temperature','humidity','illuminance','power','energy','carbon_dioxide','carbon_monoxide','pm25','volatile_organic_compounds']);
@@ -791,8 +819,15 @@ class HouseholdPanel extends HTMLElement {
     const privacy=this.privacyState();
     const privacyPill=privacy && experience!=='admin'?`<span class="pill warn" role="status">${this.icon('shield-lock-outline')}${houseEscape(privacy)}</span>`:'';
     const muted=this.value(`switch.${HOUSE_TABLET}_mute`)==='on';
+    const aiId=Object.hasOwn(HOUSE_PROFILES, this.value('input_select.ia_activa_tablet','jarvis')) ? this.value('input_select.ia_activa_tablet','jarvis') : 'jarvis';
+    const voiceStateCls = (muted || this.privacyActive()) ? 'muted' : this.localAssistant() ? 'ai-local' : `ai-${aiId}`;
+    const voiceGlyph = (muted || this.privacyActive())
+      ? this.icon('microphone-off')
+      : this.localAssistant()
+        ? this.icon('home-lightning-bolt')
+        : houseAiSvg(aiId, 18);
     const tabletVoice=experience==='tablet'
-      ? `<div class="header-voice">${this.button(this.assistantName(),'open-modal','voice',muted||this.privacyActive()?'microphone-off':'waveform',{class:`quiet-btn ${muted||this.privacyActive()?'muted':''}`,label:'Opciones de voz'})}${this.button('','assist','','microphone',{class:'accent-btn icon-circle',label:'Hablar con el asistente'})}</div>`
+      ? `<div class="header-voice"><button class="quiet-btn ai-header-pill ${voiceStateCls}" data-action="open-modal" data-value="voice" aria-label="Opciones de voz">${voiceGlyph}<span>${houseEscape(this.assistantName())}</span></button>${this.button('','assist','','microphone',{class:'accent-btn icon-circle',label:'Hablar con el asistente'})}</div>`
       : '';
     return `<header class="topbar">
       <div class="wordmark">
@@ -1332,10 +1367,25 @@ class HouseholdPanel extends HTMLElement {
       title = 'Asistente de voz';
       const wakeWord = this.value(`select.${HOUSE_TABLET}_wake_word`,'Hey Jarvis');
       const wakeOptions = (this.entity(`select.${HOUSE_TABLET}_wake_word`)?.attributes?.options || []).filter(o => ['Hey Jarvis','Hola Jarvis','Ok Nabu'].includes(o));
+      const activeId = this.value('input_select.ia_activa_tablet', 'jarvis');
+      const isLocal = this.localAssistant();
+      const cards = Object.entries(HOUSE_PROFILES).map(([id, name]) => {
+        const meta = HOUSE_AI_META[id] || {code: name, role: 'Asistente IA', tone: ''};
+        const selected = activeId === id;
+        const allowed = this.actionAllowed('profile', id) && !this.pending.has('profile' + id);
+        return `<button class="ai-profile-card ai-${id} ${isLocal ? 'is-local-override' : ''}" data-action="profile" data-value="${houseEscape(id)}" aria-pressed="${selected}" ${allowed ? '' : 'disabled'}>
+          <span class="ai-card-emblem">${houseAiSvg(id, 34)}</span>
+          <span class="ai-card-copy">
+            <span class="ai-card-top"><strong>${houseEscape(meta.code)}</strong>${selected ? '<i class="ai-active-dot" aria-hidden="true"></i>' : ''}</span>
+            <small class="ai-card-role">${houseEscape(meta.role)}</small>
+            <small class="ai-card-tone">${houseEscape(meta.tone)}</small>
+          </span>
+        </button>`;
+      }).join('');
       body = `
-        <div class="modal-group"><h3>Personalidad</h3><div class="assistant-options">${Object.entries(HOUSE_PROFILES).map(([id,name])=>this.button(name,'profile',id,'',{selected:this.value('input_select.ia_activa_tablet')===id})).join('')}</div></div>
+        <div class="modal-group"><h3>Personalidad</h3><div class="assistant-options">${cards}</div></div>
         ${wakeOptions.length?`<div class="modal-group"><h3>Palabra de activación</h3><div class="ops-actions">${wakeOptions.map(w=>this.button(w,'wake-word',w,'',{class:'quiet-btn',selected:wakeWord===w})).join('')}</div></div>`:''}
-        <div class="modal-group"><div class="assistant-local"><p>${this.localAssistant()?'Modo sólo local activado.':'Procesamiento híbrido (local + IA).'}</p>${this.button(this.localAssistant()?'Usar perfiles IA':'Usar sólo local','local','','home-lightning-bolt',{class:'quiet-btn'})}</div></div>`;
+        <div class="modal-group"><div class="assistant-local"><p>${isLocal?'Modo sólo local activado.':'Procesamiento híbrido (local + IA).'}</p>${this.button(isLocal?'Usar perfiles IA':'Usar sólo local','local','','home-lightning-bolt',{class:'quiet-btn'})}</div></div>`;
     } else if (this.modal.type === 'shopping') {
       title = 'Lista de la compra';
       body = this.shoppingCard(false);
@@ -1466,7 +1516,8 @@ class HouseholdPanel extends HTMLElement {
       const info=engines[id] || {};
       const ok=info.status==='operativo';
       const lat=info.latency!=null?`${Number(info.latency).toFixed(2)} s`:'—';
-      return `<div class="engine-row"><strong>${houseEscape(name)}</strong><span class="status ${ok?'good':'warning'}"><i></i>${houseEscape(info.status || 'sin comprobar')}</span><small>Latencia: ${houseEscape(lat)} · Fallos: ${houseEscape(info.failures ?? 0)}</small></div>`;
+      const meta = HOUSE_AI_META[id] || {code: name};
+      return `<div class="engine-row ai-${id}"><span class="engine-id">${houseAiSvg(id, 20)}<strong>${houseEscape(meta.code)}</strong></span><span class="status ${ok?'good':'warning'}"><i></i>${houseEscape(info.status || 'sin comprobar')}</span><small>Latencia: ${houseEscape(lat)} · Fallos: ${houseEscape(info.failures ?? 0)}</small></div>`;
     }).join('');
     const connected = this.tabletConnected();
     const battery = Number(this.value(`sensor.${HOUSE_TABLET}_battery`, ''));
@@ -1850,6 +1901,13 @@ class HouseholdPanel extends HTMLElement {
     .topbar-right{gap:12px;justify-content:flex-end}
     .header-voice{gap:6px}
     .header-voice .muted{border-color:rgba(232,184,120,.45);color:var(--warm)}
+    .ai-jarvis{--ai-main:#ffa630;--ai-hot:#ffe29e;--ai-rgb:255,166,48}
+    .ai-friday{--ai-main:#f27c57;--ai-hot:#ffdebf;--ai-rgb:242,124,87}
+    .ai-svg{flex-shrink:0;color:var(--ai-main);display:block}
+    .ai-header-pill{padding:5px 11px 5px 8px;gap:7px;font-weight:500}
+    .ai-header-pill.ai-jarvis,.ai-header-pill.ai-friday{border-color:rgba(var(--ai-rgb),.34);background:rgba(var(--ai-rgb),.07);color:var(--ink)}
+    .ai-header-pill.ai-jarvis:hover:not(:disabled),.ai-header-pill.ai-friday:hover:not(:disabled){border-color:rgba(var(--ai-rgb),.62);background:rgba(var(--ai-rgb),.13)}
+    .ai-header-pill.ai-local{border-color:rgba(138,215,245,.38);background:var(--accent-soft);color:var(--accent)}
     .clock-block{text-align:right;line-height:1.1}
     .live-clock{display:block;font-size:22px;font-weight:500;letter-spacing:-.03em}
     .date{font-size:11px;color:var(--muted)}
@@ -2077,7 +2135,21 @@ class HouseholdPanel extends HTMLElement {
     .modal-sheet{width:min(520px,100%);max-height:86dvh;overflow:auto;background:#0d1928;border:1px solid var(--line-hi);border-radius:15px;padding:18px}
     .modal-head{justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
     .modal-body{display:flex;flex-direction:column;gap:14px}.modal-group{display:flex;flex-direction:column}
-    .assistant-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .assistant-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .ai-profile-card{position:relative;justify-content:flex-start;align-items:center;gap:12px;text-align:left;padding:14px 14px 13px;min-height:84px;border-radius:12px;background:rgba(7,14,24,.58);border:1px solid rgba(var(--ai-rgb),.22);overflow:hidden}
+    .ai-profile-card::before{content:'';position:absolute;left:12px;right:12px;top:0;height:2px;border-radius:0 0 2px 2px;background:var(--ai-main);opacity:0;transition:opacity 160ms var(--ease)}
+    .ai-profile-card:hover:not(:disabled){border-color:rgba(var(--ai-rgb),.5);background:linear-gradient(155deg,rgba(var(--ai-rgb),.11),rgba(7,14,24,.62))}
+    .ai-profile-card[aria-pressed=true]{border-color:rgba(var(--ai-rgb),.72);background:linear-gradient(155deg,rgba(var(--ai-rgb),.16),rgba(9,17,28,.78));box-shadow:inset 0 1px 0 rgba(var(--ai-rgb),.22)}
+    .ai-profile-card[aria-pressed=true]::before{opacity:1}
+    .ai-profile-card.is-local-override{opacity:.62}
+    .ai-card-emblem{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;background:radial-gradient(circle at 50% 50%,rgba(var(--ai-rgb),.22),rgba(var(--ai-rgb),.04) 72%);border:1px solid rgba(var(--ai-rgb),.28)}
+    .ai-profile-card[aria-pressed=true] .ai-card-emblem{border-color:rgba(var(--ai-rgb),.62);box-shadow:0 0 14px rgba(var(--ai-rgb),.18)}
+    .ai-card-copy{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
+    .ai-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .ai-card-top strong{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--ai-hot)}
+    .ai-active-dot{width:7px;height:7px;border-radius:50%;background:var(--ai-main);box-shadow:0 0 8px rgba(var(--ai-rgb),.8);flex-shrink:0}
+    .ai-card-role{font-size:11.5px;color:var(--ink);font-weight:450}
+    .ai-card-tone{font-size:10.5px;color:var(--muted)}
     .assistant-local{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .wifi-box{display:grid;gap:8px;padding:12px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line)}.wifi-box span{display:block;font-size:11px;color:var(--muted)}.wifi-box strong{font-size:17px}
     .summary-text{font-size:14.5px;color:var(--ink);line-height:1.55}
@@ -2092,7 +2164,8 @@ class HouseholdPanel extends HTMLElement {
     .admin-ops-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-bottom:12px}
     .admin-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.section-gap{margin-bottom:14px}
     .engine-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
-    .engine-row{display:grid;grid-template-columns:74px auto 1fr;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(7,14,24,.45);border:1px solid var(--line);font-size:12px}
+    .engine-row{display:grid;grid-template-columns:116px auto 1fr;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(7,14,24,.45);border:1px solid var(--line);border-left:2.5px solid var(--ai-main,var(--line));font-size:12px}
+    .engine-id{display:inline-flex;align-items:center;gap:7px;color:var(--ai-hot,var(--ink));letter-spacing:.04em;font-size:11.5px}
     .engine-row small{text-align:right;color:var(--muted);font-size:11px}
     .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.status i{width:6px;height:6px;border-radius:50%;background:currentColor}.status.good{color:var(--ok)}.status.warning{color:var(--warm)}
     .diag-list{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.diag-list>div{padding:6px 0;border-bottom:1px solid var(--line)}.diag-list dt{font-size:11px;color:var(--muted)}.diag-list dd{margin:2px 0 0;font-size:12px;color:var(--ink)}
